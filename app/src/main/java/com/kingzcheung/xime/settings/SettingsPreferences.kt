@@ -10,6 +10,22 @@ object SettingsPreferences {
     private const val KEY_CURRENT_SCHEMA = "current_schema"
     /** 双写标记：仅新版本双写后置 true，本地值才可信（旧版本只写 rime，本地是过时迁移值） */
     private const val KEY_CURRENT_SCHEMA_DUAL = "current_schema_dual"
+    /**
+     * 用户上次显式切换到的方案（键盘工具栏方案列表 / 轮换 / 设置页）。
+     *
+     * 与 `current_schema` 的区别：后者会被各类回落逻辑（方案暂时不可用、启用列表变动、
+     * 部署回落）改写，前者只在用户切换成功时写，是"上次输入结束时用的方案"的唯一记录。
+     */
+    private const val KEY_LAST_USED_SCHEMA = "last_used_schema"
+    /**
+     * 用户上次显式选择的中英模式（true = 英文）。
+     *
+     * 与 rime 引擎的 `ascii_mode` option 区别：后者是会话级状态，会被
+     * 「新会话默认中文」「密码框强制英文」「切方案套用方案默认」反复改写；
+     * 前者只在用户主动切换（中英键 / 地球键 / 菜单中西开关）成功时写，
+     * 是"上次输入结束时是中文还是英文"的唯一记录。
+     */
+    private const val KEY_LAST_ASCII_MODE = "last_ascii_mode"
     /** 启用方案列表（有序，逗号连接；schema id 为 [a-z0-9_] 无逗号），持久真相。 */
     private const val KEY_ENABLED_SCHEMAS = "enabled_schemas"
     /** 用户主动关闭手写方案的标记。 */
@@ -208,6 +224,25 @@ object SettingsPreferences {
             }
         } catch (_: Throwable) {
         }
+    }
+
+    /** 上次显式切换到的方案；从未记录过返回 null。 */
+    fun getLastUsedSchema(context: Context): String? =
+        getPrefs(context).getString(KEY_LAST_USED_SCHEMA, null)?.takeIf { it.isNotBlank() }
+
+    /** 记录用户显式切换到的方案（只在切换成功后调用）。 */
+    fun setLastUsedSchema(context: Context, schemaId: String) {
+        if (schemaId.isBlank()) return
+        getPrefs(context).edit().putString(KEY_LAST_USED_SCHEMA, schemaId).apply()
+    }
+
+    /** 上次显式选择的中英模式；从未记录过按中文处理。 */
+    fun getLastAsciiMode(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_LAST_ASCII_MODE, false)
+
+    /** 记录用户显式选择的中英模式（只在中英切换成功后调用）。 */
+    fun setLastAsciiMode(context: Context, ascii: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_LAST_ASCII_MODE, ascii).apply()
     }
     
     /** 启用方案列表（有序，逗号连接；schema id 为 [a-z0-9_] 无逗号）。null = 从未写入。 */

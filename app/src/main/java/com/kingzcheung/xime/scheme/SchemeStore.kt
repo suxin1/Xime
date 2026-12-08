@@ -201,6 +201,32 @@ internal object SchemeStore {
         }
     }
 
+    /** 记录用户显式切换到的方案（切换成功后调用），下次弹出键盘据此恢复。 */
+    fun rememberLastUsed(context: Context, schemaId: String) {
+        SettingsPreferences.setLastUsedSchema(context, schemaId)
+    }
+
+    /**
+     * 键盘弹出/冷启动时应恢复的方案：优先上次显式切换到的方案。
+     *
+     * 可用性判定与 [XimeInputMethodService.onStartInput] 的恢复分支保持一致：
+     * 仍在启用列表内，且引擎可切换（schema_list 内）/已编译/属虚拟方案（手写）。
+     * 不可用时回落 prefs 的当前方案，不动 last_used——方案恢复可用后仍会回到用户的选择。
+     */
+    fun resolveStartupSchema(context: Context, availableSchemaIds: List<String>): String {
+        val enabled = state(context).enabled
+        return SchemeLogic.resolveStartupSchema(
+            lastUsed = SettingsPreferences.getLastUsedSchema(context),
+            fallback = SettingsPreferences.getCurrentSchema(context),
+        ) { id ->
+            id in enabled && (
+                SchemeFiles.isVirtualSchema(id) ||
+                    id in availableSchemaIds ||
+                    SchemaManager.isSchemaCompiled(context, id)
+                )
+        }
+    }
+
     /** 活动包声明的开箱启用集合（内置包=内置清单；第三方包=包内 default.yaml）。 */
     private fun declaredSchemas(context: Context, active: String): List<String> =
         if (active == builtinId) SchemaManager.BUILTIN_SCHEMAS

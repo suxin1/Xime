@@ -114,4 +114,60 @@ class SchemeLogicTest {
             SchemeLogic.initialEnabled(listOf("wubi86", "not_installed"), builtinInstalled),
         )
     }
+
+    @Test
+    fun `上次切换到的方案仍可用时优先恢复它`() {
+        assertEquals(
+            "english",
+            SchemeLogic.resolveStartupSchema(
+                lastUsed = "english",
+                fallback = "t9_pinyin",
+                usable = { it == "english" },
+            ),
+        )
+    }
+
+    @Test
+    fun `上次切换到的方案不可用时回落当前方案`() {
+        assertEquals(
+            "t9_pinyin",
+            SchemeLogic.resolveStartupSchema(
+                lastUsed = "english",
+                fallback = "t9_pinyin",
+                usable = { false },
+            ),
+        )
+    }
+
+    @Test
+    fun `从未记录过上次方案时用当前方案`() {
+        assertEquals(
+            "t9_pinyin",
+            SchemeLogic.resolveStartupSchema(
+                lastUsed = null,
+                fallback = "t9_pinyin",
+                usable = { true },
+            ),
+        )
+        assertEquals(
+            "t9_pinyin",
+            SchemeLogic.resolveStartupSchema(
+                lastUsed = "",
+                fallback = "t9_pinyin",
+                usable = { true },
+            ),
+        )
+    }
+
+    @Test
+    fun `上次方案与当前方案一致时不重复判定可用性`() {
+        assertEquals(
+            "t9_pinyin",
+            SchemeLogic.resolveStartupSchema(
+                lastUsed = "t9_pinyin",
+                fallback = "t9_pinyin",
+                usable = { error("不应调用") },
+            ),
+        )
+    }
 }

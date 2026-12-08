@@ -75,4 +75,17 @@ internal object SchemeLogic {
     /** 当前方案必须落在启用列表里，否则回落到第一个启用方案（可能为空串）。 */
     fun pickCurrent(current: String, enabled: List<String>): String =
         if (current in enabled) current else enabled.firstOrNull().orEmpty()
+
+    /**
+     * 键盘弹出/冷启动时应恢复的方案：优先用户上次显式切换到的方案，
+     * 且仅当它仍然可用（[usable]）时采用；否则回落 [fallback]（prefs 的当前方案）。
+     *
+     * `current_schema` 会被各种回落逻辑改写（方案暂时不在 schema_list、启用列表变动、
+     * 部署回落），`last_used_schema` 只在用户切换成功时写，因此后者才是"上次用的方案"。
+     */
+    fun resolveStartupSchema(
+        lastUsed: String?,
+        fallback: String,
+        usable: (String) -> Boolean,
+    ): String = lastUsed?.takeIf { it.isNotBlank() && it != fallback && usable(it) } ?: fallback
 }

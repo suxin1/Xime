@@ -74,7 +74,10 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
 
                 val availableSchemas = service.rimeEngine.getAvailableSchemas()
 
-                val savedSchema = SettingsPreferences.getCurrentSchema(service)
+                val savedSchema = SchemeStore.resolveStartupSchema(service, availableSchemas.toList())
+                if (savedSchema != SettingsPreferences.getCurrentSchema(service)) {
+                    SchemeStore.setCurrent(service, savedSchema)
+                }
                 // 部署刚结束，get_schema_list 就是本次部署的结果，直接按它判定。
                 if (savedSchema in availableSchemas) {
                     applyPageSizeSetting(savedSchema)
@@ -241,6 +244,7 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
             }
             service.previousSchemaId = service.rimeEngine.getCurrentSchema()
             SchemeStore.setCurrent(service, schemaId)
+            SchemeStore.rememberLastUsed(service, schemaId)
             service.keyboardViewModel.switchMain(com.kingzcheung.xime.keyboard.MainType.HANDWRITING)
             // 手写模型按"用键盘时加载"管理：切到手写方案即展示手写键盘，
             // 由 HandwritingKeyboardLayout 创建时（LaunchedEffect）负责加载，
@@ -276,7 +280,10 @@ internal class ImeSchemaController(private val service: XimeInputMethodService) 
                 Toast.makeText(service, tr(R.string.s_fanganweibushu_qingzaifangangu_63cf5), Toast.LENGTH_SHORT).show()
                 return
             }
-            val ascii = service.asciiModeController.applySchemaDefault(schemaId)
+            // 切换成功才记 last_used：失败/维护中回滚的方案不能算"上次用的方案"
+            SchemeStore.rememberLastUsed(service, schemaId)
+            // persist=true：用户主动切方案，方案声明的中英模式成为新的用户选择
+            val ascii = service.asciiModeController.applySchemaDefault(schemaId, persist = true)
             // 标点默认值也由方案声明：ascii_punct reset:1 时不覆盖；
             // 未声明或 reset:0 的普通中文方案保持原有「非 ascii 时用中文标点」。
             if (!ascii && SchemaManager.schemaSwitchReset(service, schemaId, "ascii_punct") != 1) {

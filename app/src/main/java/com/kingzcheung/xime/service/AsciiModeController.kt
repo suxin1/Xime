@@ -7,6 +7,7 @@ import com.kingzcheung.xime.i18n.tr
 import android.view.inputmethod.EditorInfo
 import com.kingzcheung.xime.rime.RimeEngine
 import com.kingzcheung.xime.settings.SchemaManager
+import com.kingzcheung.xime.settings.SettingsPreferences
 import com.kingzcheung.xime.util.FileLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,18 +16,19 @@ import kotlinx.coroutines.withContext
  * ascii（中/西文）模式唯一控制入口。
  *
  * 状态权威：rime 引擎的 ascii_mode option，语义为**会话级状态**——
- * 打开键盘默认中文；用户切英文仅在当前输入会话内有效（收起键盘/切换
- * 应用后回到中文）；密码类输入框临时强制英文。不持久化到 user.yaml，
- * 历史 var/option/ascii_mode 残留值无人读取，不再影响初始状态。
+ * 打开键盘默认沿用用户上次显式选择的模式（[SettingsPreferences.getLastAsciiMode]，
+ * 从未选择过则为中文）；密码类输入框临时强制英文；纯英文方案保持英文。
+ * 用户显式切换（[Reason.USER_TOGGLE]）成功后才写入偏好，是"下次弹出还是上次
+ * 输入结束时那个模式"的唯一记录。
  *
  * 引擎 ascii 的三个写入场景（均收敛到本类）：
- * - [switchAscii]：切换（用户显式 / 面板同步，[Reason] 仅用于日志溯源）
- * - [applyStartDecision]：新输入会话的确定性决策（默认中文，密码框临时英文）
+ * - [switchAscii]：切换（用户显式 / 面板同步，只有 USER_TOGGLE 持久化）
+ * - [applyStartDecision]：新输入会话的确定性决策（用户偏好 / 密码框 / 方案默认）
  * - [restoreDefaultChoice]：会话结束归位（引擎回落中文，临时态不残留）
  */
 internal class AsciiModeController(private val service: XimeInputMethodService) {
 
-    /** 切换原因：仅用于日志溯源（均不持久化） */
+    /** 切换原因：USER_TOGGLE 会持久化用户选择，PANEL_SYNC 不持久化 */
     enum class Reason {
         /** 用户显式中英切换（主键盘切换键、菜单中西开关） */
         USER_TOGGLE,
@@ -84,6 +86,11 @@ internal class AsciiModeController(private val service: XimeInputMethodService) 
             XimeInputMethodService.TAG,
             "switchAscii[$reason]: toggleAsciiMode ok, took ${(System.nanoTime() - t0) / 1_000_000}ms, rime ascii=$ascii"
         )
+        // 只有用户显式切换才记偏好：面板同步（进/出数字·符号面板）不代表用户
+        // 想要的中英模式，写进去会把「进面板时的临时英文」误当成用户选择。
+        if (reason == Reason.USER_TOGGLE) {
+            SettingsPreferences.setLastAsciiMode(service, ascii)
+        }
         withContext(Dispatchers.Main) {
             // 显式同步 uiState.isAsciiMode（权威源 = rime 引擎状态），
             // 不依赖 updateUI 链路异步回写，避免键盘 UI 与 rime 状态脱钩。
@@ -114,8 +121,11 @@ internal class AsciiModeController(private val service: XimeInputMethodService) 
      *
      * 新会话由 [applyStartDecision] 处理；但用户在当前会话里从中文方案切到 english
      * 时也必须立刻进入英文键盘，不能等下一次 onStartInput。
+     *
+     * @param persist 用户主动切方案时传 true：方案的默认中英模式成为新的"用户选择"，
+     *   否则下次会话会被上次遗留的偏好拉回原模式。部署后恢复方案（非用户操作）传 false。
      */
-    internal fun applySchemaDefault(schemaId: String): Boolean {
+    internal fun applySchemaDefault(schemaId: String, persist: Boolean = false): Boolean {
         if (!RimeEngine.isInitialized()) return service.uiState.value.isAsciiMode
         val target = schemaId.isNotEmpty() &&
             SchemaManager.isAsciiDefaultSchema(service, schemaId)
@@ -126,24 +136,33 @@ internal class AsciiModeController(private val service: XimeInputMethodService) 
                 "applySchemaDefault: schema=$schemaId, ascii ${!target} -> $target"
             )
         }
+        if (persist) {
+            SettingsPreferences.setLastAsciiMode(service, target)
+        }
         return target
     }
 
     /**
-     * 新输入会话的 ascii 决策：默认中文（英文态不跨收起存活）；
-     * 密码类输入框临时强制英文；方案声明默认英文时保持英文（不持久化）。
-     * 设置引擎选项并返回目标模式，供调用方同步 uiState 与键盘布局。
+     * 新输入会话的 ascii 决策。
+     *
+     * 优先级：密码类输入框强制英文 > 方案声明默认英文 > 用户上次显式选择
+     * （[SettingsPreferences.getLastAsciiMode]，从未选择过为中文）。
+     *
+     * 前两者是"本次会话的硬约束"，只写引擎 option、不改用户偏好：从密码框
+     * 出来或离开纯英文方案后，仍按用户自己选的模式走。
      */
     internal fun applyStartDecision(attribute: EditorInfo?): Boolean {
         if (!RimeEngine.isInitialized()) return service.uiState.value.isAsciiMode
         val password = EditorInfoClassifier.isPasswordEditor(attribute)
         val schemaAscii = schemaDefaultsToAscii()
-        val target = password || schemaAscii
+        val preferred = SettingsPreferences.getLastAsciiMode(service)
+        val target = resolveStartAscii(password, schemaAscii, preferred)
         if (service.rimeEngine.isAsciiMode() != target) {
             service.rimeEngine.setOption("ascii_mode", target)
             FileLogger.i(
                 XimeInputMethodService.TAG,
-                "applyStartDecision: ascii ${!target} -> $target (password=$password, schemaAscii=$schemaAscii)"
+                "applyStartDecision: ascii ${!target} -> $target " +
+                    "(password=$password, schemaAscii=$schemaAscii, preferred=$preferred)"
             )
         }
         return target

@@ -159,7 +159,10 @@ class SchemaSettingsViewModel(application: Application) : AndroidViewModel(appli
                 // 部署/编译进行中 switchSchema 不阻塞返回 false，避免主线程等待
                 val switched = engine.switchSchema(schema.schemaId)
                 when {
-                    switched -> showToast(tr(R.string.s_yiqiehuandao, schema.name))
+                    switched -> {
+                        SchemeStore.rememberLastUsed(context, schema.schemaId)
+                        showToast(tr(R.string.s_yiqiehuandao, schema.name))
+                    }
                     engine.isMaintaining() -> {
                         rollbackSchemaSelection(previous)
                         showToast(tr(R.string.s_cikubushuzhong_qingshaohouzaiq_7d5ce))
