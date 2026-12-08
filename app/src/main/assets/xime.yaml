@@ -443,16 +443,16 @@ color_schemes:
 #   - 字符串 "a" → 按槽位默认动作（tap 为 send_rime：走按键路由进 rime，与手敲
 #     该键一致；swipe/长按为 commit），显示也是它。
 #     注意区分两种 commit：显式写 action: commit 的手势一律直接上屏（不经过引擎）；
-#     上滑数字如需丢弃当前组合编码，可写 swipe_up: { action: commit, value: "1", composition: literal }。
+#     下滑数字如需丢弃当前组合编码，可写 swipe_down: { action: commit, value: "1", composition: literal }。
 #     literal 仅对显式 commit 的单个 ASCII 数字（0–9）生效：清除未上屏编码和候选，只上屏数字。
 #     非数字、未显式写 action: commit 或使用其他 action 时，composition 不改变原有行为。
-#     字符串简写 / 只写 value 的「槽位默认 commit」在 26 键字母区的 tap/上滑仍走按键
+#     字符串简写 / 只写 value 的「槽位默认 commit」在 26 键字母区的 tap/下滑仍走按键
 #     路由（与手敲该键一致，保留组合态/候选/全半角/简繁语义）
 #   - { label, action, value }
 #     （对象形式省略 action 时取槽位默认）
 #     label:  按键上显示的文字
 #     action: send_rime（走按键路由进 rime 组合，tap 的默认，与手敲该键同一路由）,
-#             commit（输出 value 直接上屏；显式写出时字母区 tap/上滑也不经过引擎）,
+#             commit（输出 value 直接上屏；显式写出时字母区 tap/下滑也不经过引擎）,
 #             command（内置命令，value 为命令名）,
 #             select_all, copy, cut, paste, line_start, line_end, undo, none, repeat,
 #             功能键：delete, enter, newline（固定换行，无视编辑器回车动作）, space, repeat_space（value 为次数，默认 5），
@@ -599,37 +599,37 @@ keyboard:
     keys:
       # ── 第一行 ──
       # long_press 顺序：小写 → 大写 → 带变音符号的相似字母
-      # swipe_down 显示对应的五笔字根（action:none 仅显示不上屏）
+      # swipe_up 显示对应的五笔字根（action:none 仅显示不上屏），swipe_down 输入键面附字
       # display: bubble → 气泡显示；key → 显示在按键上（最多显示 2 个字）
-      q: { tap: "q", swipe_up: "1", swipe_down: { label: "金 钅𠂊勺㐅 犭𱼀", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
-      w: { tap: "w", swipe_up: "2", swipe_down: { label: "人亻八癶", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
-      e: { tap: "e", swipe_up: "3", swipe_down: { label: "月⺼彡乃用爫彡𧘇豕", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }, { action: commit, value: "è" }, { action: commit, value: "é" }, { action: commit, value: "ê" }, { action: commit, value: "ë" }] } }
-      r: { tap: "r", swipe_up: "4", swipe_down: { label: "白手龵扌斤𰀪𠂆", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
-      t: { tap: "t", swipe_up: "5", swipe_down: { label: "禾竹丿𠂉彳夂攵", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
-      y: { tap: "y", swipe_up: "6", swipe_down: { label: "言讠文方广亠丶乀", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }, { action: commit, value: "ÿ" }] } }
-      u: { tap: "u", swipe_up: "7", swipe_down: { label: "立六辛冫丬门疒丷䒑", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }, { action: commit, value: "ù" }, { action: commit, value: "ú" }, { action: commit, value: "û" }, { action: commit, value: "ü" }] } }
-      i: { tap: "i", swipe_up: "8", swipe_down: { label: "水氵小氺头𭕄⺌", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }, { action: commit, value: "ì" }, { action: commit, value: "í" }, { action: commit, value: "î" }, { action: commit, value: "ï" }] } }
-      o: { tap: "o", swipe_up: "9", swipe_down: { label: "火灬米", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }, { action: commit, value: "ò" }, { action: commit, value: "ó" }, { action: commit, value: "ô" }, { action: commit, value: "õ" }, { action: commit, value: "ö" }, { action: commit, value: "ø" }] } }
-      p: { tap: "p", swipe_up: "0", swipe_down: { label: "之辶冖宀廴礻", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
+      q: { tap: "q", swipe_up: { label: "金 钅𠂊勺㐅 犭𱼀", action: "none", display: "bubble" }, swipe_down: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
+      w: { tap: "w", swipe_up: { label: "人亻八癶", action: "none", display: "bubble" }, swipe_down: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
+      e: { tap: "e", swipe_up: { label: "月⺼彡乃用爫彡𧘇豕", action: "none", display: "bubble" }, swipe_down: "3", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }, { action: commit, value: "è" }, { action: commit, value: "é" }, { action: commit, value: "ê" }, { action: commit, value: "ë" }] } }
+      r: { tap: "r", swipe_up: { label: "白手龵扌斤𰀪𠂆", action: "none", display: "bubble" }, swipe_down: "4", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
+      t: { tap: "t", swipe_up: { label: "禾竹丿𠂉彳夂攵", action: "none", display: "bubble" }, swipe_down: "5", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
+      y: { tap: "y", swipe_up: { label: "言讠文方广亠丶乀", action: "none", display: "bubble" }, swipe_down: "6", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }, { action: commit, value: "ÿ" }] } }
+      u: { tap: "u", swipe_up: { label: "立六辛冫丬门疒丷䒑", action: "none", display: "bubble" }, swipe_down: "7", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }, { action: commit, value: "ù" }, { action: commit, value: "ú" }, { action: commit, value: "û" }, { action: commit, value: "ü" }] } }
+      i: { tap: "i", swipe_up: { label: "水氵小氺头𭕄⺌", action: "none", display: "bubble" }, swipe_down: "8", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }, { action: commit, value: "ì" }, { action: commit, value: "í" }, { action: commit, value: "î" }, { action: commit, value: "ï" }] } }
+      o: { tap: "o", swipe_up: { label: "火灬米", action: "none", display: "bubble" }, swipe_down: "9", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }, { action: commit, value: "ò" }, { action: commit, value: "ó" }, { action: commit, value: "ô" }, { action: commit, value: "õ" }, { action: commit, value: "ö" }, { action: commit, value: "ø" }] } }
+      p: { tap: "p", swipe_up: { label: "之辶冖宀廴礻", action: "none", display: "bubble" }, swipe_down: "0", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
 
       # ── 第二行 ──
-      a: { tap: "a", swipe_up: { label: "～", value: "~" }, swipe_down: { label: "工匚戈艹廿龷七弋戈", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }, { action: commit, value: "à" }, { action: commit, value: "á" }, { action: commit, value: "â" }, { action: commit, value: "ã" }, { action: commit, value: "ä" }, { action: commit, value: "å" }, { action: commit, value: "æ" }] } }
-      s: { tap: "s", swipe_up: { label: "／", value: "/" }, swipe_down: { label: "木丁西", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }, { action: commit, value: "ß" }] } }
-      d: { tap: "d", swipe_up: { label: "：", value: ":" }, swipe_down: { label: "大犬三古龵镸石厂丆", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
-      f: { tap: "f", swipe_up: { label: "；", value: ";" }, swipe_down: { label: "土士二干十寸雨", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
-      g: { tap: "g", swipe_up: { label: "“", value: "“" }, swipe_down: { label: "王龶五一戋", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
-      h: { tap: "h", swipe_up: { label: "”", value: "”" }, swipe_down: { label: "目丨卜⺊上止龰", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
-      j: { tap: "j", swipe_up: { label: "－", value: "-" }, swipe_down: { label: "日曰早廾刂虫丿Ⅱ", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
-      k: { tap: "k", swipe_up: { label: "（", value: "(" }, swipe_down: { label: "口Ⅲ川", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
-      l: { tap: "l", swipe_up: { label: "）", value: ")" }, swipe_down: { label: "田甲囗四罒车皿力", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
+      a: { tap: "a", swipe_up: { label: "工匚戈艹廿龷七弋戈", action: "none", display: "bubble" }, swipe_down: { label: "～", value: "~" }, long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }, { action: commit, value: "à" }, { action: commit, value: "á" }, { action: commit, value: "â" }, { action: commit, value: "ã" }, { action: commit, value: "ä" }, { action: commit, value: "å" }, { action: commit, value: "æ" }] } }
+      s: { tap: "s", swipe_up: { label: "木丁西", action: "none", display: "bubble" }, swipe_down: { label: "／", value: "/" }, long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }, { action: commit, value: "ß" }] } }
+      d: { tap: "d", swipe_up: { label: "大犬三古龵镸石厂丆", action: "none", display: "bubble" }, swipe_down: { label: "：", value: ":" }, long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
+      f: { tap: "f", swipe_up: { label: "土士二干十寸雨", action: "none", display: "bubble" }, swipe_down: { label: "；", value: ";" }, long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
+      g: { tap: "g", swipe_up: { label: "王龶五一戋", action: "none", display: "bubble" }, swipe_down: { label: "“", value: "“" }, long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
+      h: { tap: "h", swipe_up: { label: "目丨卜⺊上止龰", action: "none", display: "bubble" }, swipe_down: { label: "”", value: "”" }, long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
+      j: { tap: "j", swipe_up: { label: "日曰早廾刂虫丿Ⅱ", action: "none", display: "bubble" }, swipe_down: { label: "－", value: "-" }, long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
+      k: { tap: "k", swipe_up: { label: "口Ⅲ川", action: "none", display: "bubble" }, swipe_down: { label: "（", value: "(" }, long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
+      l: { tap: "l", swipe_up: { label: "田甲囗四罒车皿力", action: "none", display: "bubble" }, swipe_down: { label: "）", value: ")" }, long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
       # ── 第三行 ──
-      z: { tap: "z", swipe_up: { label: "＊", value: "*" }, swipe_down: { label: "", action: "none", display: "key", bubble: false }, long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
-      x: { tap: "x", swipe_up: { label: "＠", value: "@" }, swipe_down: { label: "弓匕纟幺弓𠤎", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
-      c: { tap: "c", swipe_up: { label: "、", value: "、" }, swipe_down: { label: "又巴马厶龴ス", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }, { action: commit, value: "ç" }] } }
-      v: { tap: "v", swipe_up: { label: "？", value: "?" }, swipe_down: { label: "女刀九臼巛彐", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
-      b: { tap: "b", swipe_up: { label: "！", value: "!" }, swipe_down: { label: "子耳了也阝卩㔾凵", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
-      n: { tap: "n", swipe_up: { label: "％", value: "%" }, swipe_down: { label: "已己巳心忄羽乙𠃜", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }, { action: commit, value: "ñ" }] } }
-      m: { tap: "m", swipe_up: { label: "＃", value: "#" }, swipe_down: { label: "山由贝冂冎几", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
+      z: { tap: "z", swipe_up: { label: "", action: "none", display: "key", bubble: false }, swipe_down: { label: "＊", value: "*" }, long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
+      x: { tap: "x", swipe_up: { label: "弓匕纟幺弓𠤎", action: "none", display: "bubble" }, swipe_down: { label: "＠", value: "@" }, long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
+      c: { tap: "c", swipe_up: { label: "又巴马厶龴ス", action: "none", display: "bubble" }, swipe_down: { label: "、", value: "、" }, long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }, { action: commit, value: "ç" }] } }
+      v: { tap: "v", swipe_up: { label: "女刀九臼巛彐", action: "none", display: "bubble" }, swipe_down: { label: "？", value: "?" }, long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
+      b: { tap: "b", swipe_up: { label: "子耳了也阝卩㔾凵", action: "none", display: "bubble" }, swipe_down: { label: "！", value: "!" }, long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
+      n: { tap: "n", swipe_up: { label: "已己巳心忄羽乙𠃜", action: "none", display: "bubble" }, swipe_down: { label: "％", value: "%" }, long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }, { action: commit, value: "ñ" }] } }
+      m: { tap: "m", swipe_up: { label: "山由贝冂冎几", action: "none", display: "bubble" }, swipe_down: { label: "＃", value: "#" }, long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
       # shift：单击切单击态、双击锁定大写；命令值走键盘按键路由（shift_single / shift_caps）
       shift: { width: 1.4, tap: { action: command, value: shift_single }, double_tap: { action: command, value: shift_caps } }
       # delete：单击删除、长按重复删、上滑清空、下滑撤回、左右滑清空输入
@@ -643,7 +643,7 @@ keyboard:
       # 回车键
       enter: { width: 1.2, tap: { action: enter, bubble: false } }
       #  逗号键，label 为中文显示，value 为英文显示+提交值
-      comma: { tap: { label: "，", value: "," }, swipe_up: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
+      comma: { tap: { label: "，", value: "," }, swipe_down: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
 
 
       # 中/英切换键，label 为按键显示文字
@@ -672,36 +672,36 @@ keyboard:
         - [mode_change, comma, space, earth, enter]
     keys:
       # ── 第一行 ──
-      q: { tap: "q", swipe_up: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
-      w: { tap: "w", swipe_up: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
-      e: { tap: "e", swipe_up: "3", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }] } }
-      r: { tap: "r", swipe_up: "4", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
-      t: { tap: "t", swipe_up: "5", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
-      y: { tap: "y", swipe_up: "6", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }] } }
-      u: { tap: "u", swipe_up: "7", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }] } }
-      i: { tap: "i", swipe_up: "8", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }] } }
-      o: { tap: "o", swipe_up: "9", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }] } }
-      p: { tap: "p", swipe_up: "0", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
+      q: { tap: "q", swipe_down: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
+      w: { tap: "w", swipe_down: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
+      e: { tap: "e", swipe_down: "3", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }] } }
+      r: { tap: "r", swipe_down: "4", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
+      t: { tap: "t", swipe_down: "5", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
+      y: { tap: "y", swipe_down: "6", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }] } }
+      u: { tap: "u", swipe_down: "7", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }] } }
+      i: { tap: "i", swipe_down: "8", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }] } }
+      o: { tap: "o", swipe_down: "9", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }] } }
+      p: { tap: "p", swipe_down: "0", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
       # ── 第二行 ──
-      a: { tap: "a", swipe_up: "~", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
-      s: { tap: "s", swipe_up: "/", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }] } }
-      d: { tap: "d", swipe_up: ":", long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
-      f: { tap: "f", swipe_up: ";", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
-      g: { tap: "g", swipe_up: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
-      h: { tap: "h", swipe_up: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
-      j: { tap: "j", swipe_up: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
-      k: { tap: "k", swipe_up: "(", long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
-      l: { tap: "l", swipe_up: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
+      a: { tap: "a", swipe_down: "~", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
+      s: { tap: "s", swipe_down: "/", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }] } }
+      d: { tap: "d", swipe_down: ":", long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
+      f: { tap: "f", swipe_down: ";", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
+      g: { tap: "g", swipe_down: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
+      h: { tap: "h", swipe_down: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
+      j: { tap: "j", swipe_down: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
+      k: { tap: "k", swipe_down: "(", long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
+      l: { tap: "l", swipe_down: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
       # ";": { tap: ";", shift: ":" }
 
       # ── 第三行 ──
-      z: { tap: "z", swipe_up: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
-      x: { tap: "x", swipe_up: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
-      c: { tap: "c", swipe_up: "、", long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }] } }
-      v: { tap: "v", swipe_up: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
-      b: { tap: "b", swipe_up: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
-      n: { tap: "n", swipe_up: "%", long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }] } }
-      m: { tap: "m", swipe_up: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
+      z: { tap: "z", swipe_down: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
+      x: { tap: "x", swipe_down: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
+      c: { tap: "c", swipe_down: "、", long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }] } }
+      v: { tap: "v", swipe_down: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
+      b: { tap: "b", swipe_down: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
+      n: { tap: "n", swipe_down: "%", long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }] } }
+      m: { tap: "m", swipe_down: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
       # shift：单击切单击态、双击锁定大写（命令值走键盘按键路由）
       shift: { width: 1.4, tap: { action: command, value: shift_single }, double_tap: { action: command, value: shift_caps } }
       # delete：单击删除、长按重复删、上滑清空、下滑撤回、左右滑清空输入
@@ -714,7 +714,7 @@ keyboard:
       # 回车键
       enter: { width: 1.2, tap: { action: enter } }
       #  逗号键，label 为中文显示，value 为英文显示+提交值
-      comma: { tap: { label: ".", value: "." }, swipe_up: { label: ",", value: "," } }
+      comma: { tap: { label: ".", value: "." }, swipe_down: { label: ",", value: "," } }
       # 中/英切换键，label 为按键显示文字
       earth: { tap: { label: "@language", action: "toggle_ascii" , bubble: false}, long_press: { display: "bubble", values: [ { label: "选择输入法", action: "command", value: "show_ime_picker" } ] } }
 
@@ -736,28 +736,28 @@ keyboard:
         - [mode_change, emoji, space, cursor_left, cursor_right, mode_change]
     keys:
       # ── 第一行（数字上标常驻）──
-      q: { tap: { value: "q", bubble: false }, swipe_up: "1", swipe_down: { label: "金 钅𠂊勺㐅 犭𱼀", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
-      w: { tap: { value: "w", bubble: false }, swipe_up: "2", swipe_down: { label: "人亻八癶", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
-      e: { tap: { value: "e", bubble: false }, swipe_up: "3", swipe_down: { label: "月⺼彡乃用爫彡𧘇豕", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }, { action: commit, value: "è" }, { action: commit, value: "é" }, { action: commit, value: "ê" }, { action: commit, value: "ë" }] } }
-      r: { tap: { value: "r", bubble: false }, swipe_up: "4", swipe_down: { label: "白手龵扌斤𰀪𠂆", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
-      t: { tap: { value: "t", bubble: false }, swipe_up: "5", swipe_down: { label: "禾竹丿𠂉彳夂攵", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
-      y: { tap: { value: "y", bubble: false }, swipe_up: "6", swipe_down: { label: "言讠文方广亠丶乀", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }, { action: commit, value: "ÿ" }] } }
-      u: { tap: { value: "u", bubble: false }, swipe_up: "7", swipe_down: { label: "立六辛冫丬门疒丷䒑", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }, { action: commit, value: "ù" }, { action: commit, value: "ú" }, { action: commit, value: "û" }, { action: commit, value: "ü" }] } }
-      i: { tap: { value: "i", bubble: false }, swipe_up: "8", swipe_down: { label: "水氵小氺头𭕄⺌", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }, { action: commit, value: "ì" }, { action: commit, value: "í" }, { action: commit, value: "î" }, { action: commit, value: "ï" }] } }
-      o: { tap: { value: "o", bubble: false }, swipe_up: "9", swipe_down: { label: "火灬米", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }, { action: commit, value: "ò" }, { action: commit, value: "ó" }, { action: commit, value: "ô" }, { action: commit, value: "õ" }, { action: commit, value: "ö" }, { action: commit, value: "ø" }] } }
-      p: { tap: { value: "p", bubble: false }, swipe_up: "0", swipe_down: { label: "之辶冖宀廴礻", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
+      q: { tap: { value: "q", bubble: false }, swipe_up: { label: "金 钅𠂊勺㐅 犭𱼀", action: "none", display: "bubble" }, swipe_down: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
+      w: { tap: { value: "w", bubble: false }, swipe_up: { label: "人亻八癶", action: "none", display: "bubble" }, swipe_down: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
+      e: { tap: { value: "e", bubble: false }, swipe_up: { label: "月⺼彡乃用爫彡𧘇豕", action: "none", display: "bubble" }, swipe_down: "3", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }, { action: commit, value: "è" }, { action: commit, value: "é" }, { action: commit, value: "ê" }, { action: commit, value: "ë" }] } }
+      r: { tap: { value: "r", bubble: false }, swipe_up: { label: "白手龵扌斤𰀪𠂆", action: "none", display: "bubble" }, swipe_down: "4", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
+      t: { tap: { value: "t", bubble: false }, swipe_up: { label: "禾竹丿𠂉彳夂攵", action: "none", display: "bubble" }, swipe_down: "5", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
+      y: { tap: { value: "y", bubble: false }, swipe_up: { label: "言讠文方广亠丶乀", action: "none", display: "bubble" }, swipe_down: "6", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }, { action: commit, value: "ÿ" }] } }
+      u: { tap: { value: "u", bubble: false }, swipe_up: { label: "立六辛冫丬门疒丷䒑", action: "none", display: "bubble" }, swipe_down: "7", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }, { action: commit, value: "ù" }, { action: commit, value: "ú" }, { action: commit, value: "û" }, { action: commit, value: "ü" }] } }
+      i: { tap: { value: "i", bubble: false }, swipe_up: { label: "水氵小氺头𭕄⺌", action: "none", display: "bubble" }, swipe_down: "8", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }, { action: commit, value: "ì" }, { action: commit, value: "í" }, { action: commit, value: "î" }, { action: commit, value: "ï" }] } }
+      o: { tap: { value: "o", bubble: false }, swipe_up: { label: "火灬米", action: "none", display: "bubble" }, swipe_down: "9", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }, { action: commit, value: "ò" }, { action: commit, value: "ó" }, { action: commit, value: "ô" }, { action: commit, value: "õ" }, { action: commit, value: "ö" }, { action: commit, value: "ø" }] } }
+      p: { tap: { value: "p", bubble: false }, swipe_up: { label: "之辶冖宀廴礻", action: "none", display: "bubble" }, swipe_down: "0", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
       # 退格：单击删除、长按重复删、上滑清空、下滑撤回、左右滑清空输入
       delete: { width: 1.1, tap: {  action: delete, bubble: false }, long_press: { values: [ { action: delete, label: "删除" } ] }, swipe_up: { action: clear_all, label: "上滑清空" }, swipe_down: { action: undo_clear, label: "下滑撤回" }, swipe_left: { action: command, value: clear_composition }, swipe_right: { action: command, value: clear_composition } }
       # ── 第二行 ──
-      a: { tap: { value: "a", bubble: false }, swipe_up: { label: "～", value: "~" }, swipe_down: { label: "工匚戈艹廿龷七弋戈", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }, { action: commit, value: "à" }, { action: commit, value: "á" }, { action: commit, value: "â" }, { action: commit, value: "ã" }, { action: commit, value: "ä" }, { action: commit, value: "å" }, { action: commit, value: "æ" }] } }
-      s: { tap: { value: "s", bubble: false }, swipe_up: { label: "／", value: "/" }, swipe_down: { label: "木丁西", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }, { action: commit, value: "ß" }] } }
-      d: { tap: { value: "d", bubble: false }, swipe_up: { label: "：", value: ":" }, swipe_down: { label: "大犬三古龵镸石厂丆", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
-      f: { tap: { value: "f", bubble: false }, swipe_up: { label: "；", value: ";" }, swipe_down: { label: "土士二干十寸雨", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
-      g: { tap: { value: "g", bubble: false }, swipe_up: { label: "“", value: "“" }, swipe_down: { label: "王龶五一戋", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
-      h: { tap: { value: "h", bubble: false }, swipe_up: { label: "”", value: "”" }, swipe_down: { label: "目丨卜⺊上止龰", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
-      j: { tap: { value: "j", bubble: false }, swipe_up: { label: "－", value: "-" }, swipe_down: { label: "日曰早廾刂虫丿Ⅱ", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
-      k: { tap: { value: "k", bubble: false }, swipe_up: { label: "（", value: "(" }, swipe_down: { label: "口Ⅲ川", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
-      l: { tap: { value: "l", bubble: false }, swipe_up: { label: "）", value: ")" }, swipe_down: { label: "田甲囗四罒车皿力", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
+      a: { tap: { value: "a", bubble: false }, swipe_up: { label: "工匚戈艹廿龷七弋戈", action: "none", display: "bubble" }, swipe_down: { label: "～", value: "~" }, long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }, { action: commit, value: "à" }, { action: commit, value: "á" }, { action: commit, value: "â" }, { action: commit, value: "ã" }, { action: commit, value: "ä" }, { action: commit, value: "å" }, { action: commit, value: "æ" }] } }
+      s: { tap: { value: "s", bubble: false }, swipe_up: { label: "木丁西", action: "none", display: "bubble" }, swipe_down: { label: "／", value: "/" }, long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }, { action: commit, value: "ß" }] } }
+      d: { tap: { value: "d", bubble: false }, swipe_up: { label: "大犬三古龵镸石厂丆", action: "none", display: "bubble" }, swipe_down: { label: "：", value: ":" }, long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
+      f: { tap: { value: "f", bubble: false }, swipe_up: { label: "土士二干十寸雨", action: "none", display: "bubble" }, swipe_down: { label: "；", value: ";" }, long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
+      g: { tap: { value: "g", bubble: false }, swipe_up: { label: "王龶五一戋", action: "none", display: "bubble" }, swipe_down: { label: "“", value: "“" }, long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
+      h: { tap: { value: "h", bubble: false }, swipe_up: { label: "目丨卜⺊上止龰", action: "none", display: "bubble" }, swipe_down: { label: "”", value: "”" }, long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
+      j: { tap: { value: "j", bubble: false }, swipe_up: { label: "日曰早廾刂虫丿Ⅱ", action: "none", display: "bubble" }, swipe_down: { label: "－", value: "-" }, long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
+      k: { tap: { value: "k", bubble: false }, swipe_up: { label: "口Ⅲ川", action: "none", display: "bubble" }, swipe_down: { label: "（", value: "(" }, long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
+      l: { tap: { value: "l", bubble: false }, swipe_up: { label: "田甲囗四罒车皿力", action: "none", display: "bubble" }, swipe_down: { label: "）", value: ")" }, long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
       # 回车移到本行行尾（Gboard 平板排布）
       enter: { width: 1.4, tap: {  action: enter, bubble: false } }
       # 大写锁定键（行 2 左端）：单击切换大写锁定，CAPS 态键面高亮
@@ -766,13 +766,13 @@ keyboard:
       # 未配置的手势沿用内置 shift 状态机：单击切单击态、双击锁定大写）──
       shift_left: { width: 1.6 }
       shift_right: { width: 1.2 }
-      z: { tap: { value: "z", bubble: false }, swipe_up: { label: "＊", value: "*" }, swipe_down: { label: "", action: "none", display: "key", bubble: false }, long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
-      x: { tap: { value: "x", bubble: false }, swipe_up: { label: "＠", value: "@" }, swipe_down: { label: "弓匕纟幺弓𠤎", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
-      c: { tap: { value: "c", bubble: false }, swipe_up: { label: "、", value: "、" }, swipe_down: { label: "又巴马厶龴ス", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }, { action: commit, value: "ç" }] } }
-      v: { tap: { value: "v", bubble: false }, swipe_up: { label: "？", value: "?" }, swipe_down: { label: "女刀九臼巛彐", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
-      b: { tap: { value: "b", bubble: false }, swipe_up: { label: "！", value: "!" }, swipe_down: { label: "子耳了也阝卩㔾凵", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
-      n: { tap: { value: "n", bubble: false }, swipe_up: { label: "％", value: "%" }, swipe_down: { label: "已己巳心忄羽乙𠃜", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }, { action: commit, value: "ñ" }] } }
-      m: { tap: { value: "m", bubble: false }, swipe_up: { label: "＃", value: "#" }, swipe_down: { label: "山由贝冂冎几", action: "none", display: "bubble" }, long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
+      z: { tap: { value: "z", bubble: false }, swipe_up: { label: "", action: "none", display: "key", bubble: false }, swipe_down: { label: "＊", value: "*" }, long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
+      x: { tap: { value: "x", bubble: false }, swipe_up: { label: "弓匕纟幺弓𠤎", action: "none", display: "bubble" }, swipe_down: { label: "＠", value: "@" }, long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
+      c: { tap: { value: "c", bubble: false }, swipe_up: { label: "又巴马厶龴ス", action: "none", display: "bubble" }, swipe_down: { label: "、", value: "、" }, long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }, { action: commit, value: "ç" }] } }
+      v: { tap: { value: "v", bubble: false }, swipe_up: { label: "女刀九臼巛彐", action: "none", display: "bubble" }, swipe_down: { label: "？", value: "?" }, long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
+      b: { tap: { value: "b", bubble: false }, swipe_up: { label: "子耳了也阝卩㔾凵", action: "none", display: "bubble" }, swipe_down: { label: "！", value: "!" }, long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
+      n: { tap: { value: "n", bubble: false }, swipe_up: { label: "已己巳心忄羽乙𠃜", action: "none", display: "bubble" }, swipe_down: { label: "％", value: "%" }, long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }, { action: commit, value: "ñ" }] } }
+      m: { tap: { value: "m", bubble: false }, swipe_up: { label: "山由贝冂冎几", action: "none", display: "bubble" }, swipe_down: { label: "＃", value: "#" }, long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
       # 逗号/句号独立成键（value 经 rime 引擎，中文态自动转全角）
       comma: { width: 1, tap: {  label: "，", value: ",", bubble: false } }
       period: { width: 1, tap: {  label: "。", value: ".", bubble: false } }
@@ -797,37 +797,37 @@ keyboard:
         - [shift_left, z, x, c, v, b, n, m, comma, period, shift_right]
         - [mode_change, emoji, space, cursor_left, cursor_right, mode_change]
     keys:
-      q: { tap: { value: "q", bubble: false }, swipe_up: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
-      w: { tap: { value: "w", bubble: false }, swipe_up: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
-      e: { tap: { value: "e", bubble: false }, swipe_up: "3", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }] } }
-      r: { tap: { value: "r", bubble: false }, swipe_up: "4", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
-      t: { tap: { value: "t", bubble: false }, swipe_up: "5", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
-      y: { tap: { value: "y", bubble: false }, swipe_up: "6", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }] } }
-      u: { tap: { value: "u", bubble: false }, swipe_up: "7", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }] } }
-      i: { tap: { value: "i", bubble: false }, swipe_up: "8", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }] } }
-      o: { tap: { value: "o", bubble: false }, swipe_up: "9", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }] } }
-      p: { tap: { value: "p", bubble: false }, swipe_up: "0", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
+      q: { tap: { value: "q", bubble: false }, swipe_down: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
+      w: { tap: { value: "w", bubble: false }, swipe_down: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "W" }] } }
+      e: { tap: { value: "e", bubble: false }, swipe_down: "3", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "E" }] } }
+      r: { tap: { value: "r", bubble: false }, swipe_down: "4", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "R" }] } }
+      t: { tap: { value: "t", bubble: false }, swipe_down: "5", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "T" }] } }
+      y: { tap: { value: "y", bubble: false }, swipe_down: "6", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }] } }
+      u: { tap: { value: "u", bubble: false }, swipe_down: "7", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }] } }
+      i: { tap: { value: "i", bubble: false }, swipe_down: "8", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }] } }
+      o: { tap: { value: "o", bubble: false }, swipe_down: "9", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "O" }] } }
+      p: { tap: { value: "p", bubble: false }, swipe_down: "0", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
       delete: { width: 1.2, tap: {  action: delete, bubble: false }, long_press: { values: [ { action: delete, label: "删除" } ] }, swipe_up: { action: clear_all, label: "上滑清空" }, swipe_down: { action: undo_clear, label: "下滑撤回" }, swipe_left: { action: command, value: clear_composition }, swipe_right: { action: command, value: clear_composition } }
-      a: { tap: { value: "a", bubble: false }, swipe_up: "~", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
-      s: { tap: { value: "s", bubble: false }, swipe_up: "/", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }] } }
-      d: { tap: { value: "d", bubble: false }, swipe_up: ":", long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
-      f: { tap: { value: "f", bubble: false }, swipe_up: ";", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
-      g: { tap: { value: "g", bubble: false }, swipe_up: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
-      h: { tap: { value: "h", bubble: false }, swipe_up: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
-      j: { tap: { value: "j", bubble: false }, swipe_up: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
-      k: { tap: { value: "k", bubble: false }, swipe_up: "(", long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
-      l: { tap: { value: "l", bubble: false }, swipe_up: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
+      a: { tap: { value: "a", bubble: false }, swipe_down: "~", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
+      s: { tap: { value: "s", bubble: false }, swipe_down: "/", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "S" }] } }
+      d: { tap: { value: "d", bubble: false }, swipe_down: ":", long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "D" }] } }
+      f: { tap: { value: "f", bubble: false }, swipe_down: ";", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "F" }] } }
+      g: { tap: { value: "g", bubble: false }, swipe_down: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "G" }] } }
+      h: { tap: { value: "h", bubble: false }, swipe_down: "\"", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
+      j: { tap: { value: "j", bubble: false }, swipe_down: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "J" }] } }
+      k: { tap: { value: "k", bubble: false }, swipe_down: "(", long_press: { display: "bubble", values: [{ action: commit, value: "k" }, { action: commit, value: "K" }] } }
+      l: { tap: { value: "l", bubble: false }, swipe_down: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
       enter: { width: 1.4, tap: {  action: enter, bubble: false } }
       caps: { width: 1.4 }
       shift_left: { width: 1.6 }
       shift_right: { width: 1.2 }
-      z: { tap: { value: "z", bubble: false }, swipe_up: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
-      x: { tap: { value: "x", bubble: false }, swipe_up: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
-      c: { tap: { value: "c", bubble: false }, swipe_up: "、", long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }] } }
-      v: { tap: { value: "v", bubble: false }, swipe_up: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
-      b: { tap: { value: "b", bubble: false }, swipe_up: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
-      n: { tap: { value: "n", bubble: false }, swipe_up: "%", long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }] } }
-      m: { tap: { value: "m", bubble: false }, swipe_up: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
+      z: { tap: { value: "z", bubble: false }, swipe_down: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
+      x: { tap: { value: "x", bubble: false }, swipe_down: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "X" }] } }
+      c: { tap: { value: "c", bubble: false }, swipe_down: "、", long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "C" }] } }
+      v: { tap: { value: "v", bubble: false }, swipe_down: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
+      b: { tap: { value: "b", bubble: false }, swipe_down: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "B" }] } }
+      n: { tap: { value: "n", bubble: false }, swipe_down: "%", long_press: { display: "bubble", values: [{ action: commit, value: "n" }, { action: commit, value: "N" }] } }
+      m: { tap: { value: "m", bubble: false }, swipe_down: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
       comma: { width: 1, tap: {  label: ",", value: ",", bubble: false } }
       period: { width: 1, tap: {  label: ".", value: ".", bubble: false } }
       mode_change: { width: 1.2, tap: {  action: command, value: mode_change, bubble: false }, long_press: { display: bubble, values: [ { label: number, action: command, value: mode_change_number }, { label: common_symbol, action: command, value: mode_change_common_symbol } ] } }
@@ -840,7 +840,7 @@ keyboard:
   # rows 支持子数组：[[q, w], [e, r], ...] 表示 q/w 合并在同一个键，每行键数变少键自然更宽（行内等宽）。
   # 合并键在 keys 里的 id 为组内字母拼接（qw、er...），tap 的 value 固定为组内第一个字母（代表字母），
   # Rime 侧由方案的拼写运算（derive + xlit）靠词库消歧。
-  # swipe_up：前 10 个键按行序输出数字 1-0，其余键沿用 26 键同字母的符号习惯；
+  # swipe_down：前 10 个键按行序输出数字 1-0，其余键沿用 26 键同字母的符号习惯；
   # long_press 气泡保留组内字母的精确输入作为辅助。
   #
   # schemas 声明使用此布局的方案（schema_id），前端据此在方案切换时加载对应 section，
@@ -861,21 +861,21 @@ keyboard:
         # 第四行（控制行）：与 26 键同形，缺了就没有空格 / 回车 / 中英切换
         - [mode_change, comma, space, earth, enter]
     keys:
-      # swipe_up 数字按行序排布：上排 1-5、中排 6-0
-      qw: { tap: { label: "qw", value: "q" }, swipe_up: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "w" }, { action: commit, value: "Q" }, { action: commit, value: "W" }] } }
-      er: { tap: { label: "er", value: "e" }, swipe_up: "2", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "r" }, { action: commit, value: "E" }, { action: commit, value: "R" }] } }
-      ty: { tap: { label: "ty", value: "t" }, swipe_up: "3", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "y" }, { action: commit, value: "T" }, { action: commit, value: "Y" }] } }
-      ui: { tap: { label: "ui", value: "u" }, swipe_up: "4", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "i" }, { action: commit, value: "U" }, { action: commit, value: "I" }] } }
-      op: { tap: { label: "op", value: "o" }, swipe_up: "5", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "p" }, { action: commit, value: "O" }, { action: commit, value: "P" }] } }
-      as: { tap: { label: "as", value: "a" }, swipe_up: "6", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "s" }, { action: commit, value: "A" }, { action: commit, value: "S" }] } }
-      df: { tap: { label: "df", value: "d" }, swipe_up: "7", long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "f" }, { action: commit, value: "D" }, { action: commit, value: "F" }] } }
-      gh: { tap: { label: "gh", value: "g" }, swipe_up: "8", long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "h" }, { action: commit, value: "G" }, { action: commit, value: "H" }] } }
-      jk: { tap: { label: "jk", value: "j" }, swipe_up: "9", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "k" }, { action: commit, value: "J" }, { action: commit, value: "K" }] } }
-      l:  { tap: { label: "l", value: "l" }, swipe_up: "0", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
-      zx: { tap: { label: "zx", value: "z" }, swipe_up: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "x" }, { action: commit, value: "Z" }, { action: commit, value: "X" }] } }
-      cv: { tap: { label: "cv", value: "c" }, swipe_up: "、", long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "v" }, { action: commit, value: "C" }, { action: commit, value: "V" }] } }
-      bn: { tap: { label: "bn", value: "b" }, swipe_up: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "n" }, { action: commit, value: "B" }, { action: commit, value: "N" }] } }
-      m:  { tap: { label: "m", value: "m" }, swipe_up: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
+      # swipe_down 数字按行序排布：上排 1-5、中排 6-0
+      qw: { tap: { label: "qw", value: "q" }, swipe_down: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "w" }, { action: commit, value: "Q" }, { action: commit, value: "W" }] } }
+      er: { tap: { label: "er", value: "e" }, swipe_down: "2", long_press: { display: "bubble", values: [{ action: commit, value: "e" }, { action: commit, value: "r" }, { action: commit, value: "E" }, { action: commit, value: "R" }] } }
+      ty: { tap: { label: "ty", value: "t" }, swipe_down: "3", long_press: { display: "bubble", values: [{ action: commit, value: "t" }, { action: commit, value: "y" }, { action: commit, value: "T" }, { action: commit, value: "Y" }] } }
+      ui: { tap: { label: "ui", value: "u" }, swipe_down: "4", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "i" }, { action: commit, value: "U" }, { action: commit, value: "I" }] } }
+      op: { tap: { label: "op", value: "o" }, swipe_down: "5", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "p" }, { action: commit, value: "O" }, { action: commit, value: "P" }] } }
+      as: { tap: { label: "as", value: "a" }, swipe_down: "6", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "s" }, { action: commit, value: "A" }, { action: commit, value: "S" }] } }
+      df: { tap: { label: "df", value: "d" }, swipe_down: "7", long_press: { display: "bubble", values: [{ action: commit, value: "d" }, { action: commit, value: "f" }, { action: commit, value: "D" }, { action: commit, value: "F" }] } }
+      gh: { tap: { label: "gh", value: "g" }, swipe_down: "8", long_press: { display: "bubble", values: [{ action: commit, value: "g" }, { action: commit, value: "h" }, { action: commit, value: "G" }, { action: commit, value: "H" }] } }
+      jk: { tap: { label: "jk", value: "j" }, swipe_down: "9", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "k" }, { action: commit, value: "J" }, { action: commit, value: "K" }] } }
+      l:  { tap: { label: "l", value: "l" }, swipe_down: "0", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
+      zx: { tap: { label: "zx", value: "z" }, swipe_down: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "x" }, { action: commit, value: "Z" }, { action: commit, value: "X" }] } }
+      cv: { tap: { label: "cv", value: "c" }, swipe_down: "、", long_press: { display: "bubble", values: [{ action: commit, value: "c" }, { action: commit, value: "v" }, { action: commit, value: "C" }, { action: commit, value: "V" }] } }
+      bn: { tap: { label: "bn", value: "b" }, swipe_down: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "n" }, { action: commit, value: "B" }, { action: commit, value: "N" }] } }
+      m:  { tap: { label: "m", value: "m" }, swipe_down: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
       # ── 功能键（合并键段不继承 qwerty 段的手势，必须在此定义，否则 shift / 退格不显示）──
       # 与字母键同宽：第三行 6~7 个键，比首行多一两个，同宽时视觉最接近全键盘
       shift: { width: 1, tap: { action: command, value: shift_single }, double_tap: { action: command, value: shift_caps } }
@@ -883,7 +883,7 @@ keyboard:
       mode_change: { width: 1.2, tap: { action: command, value: mode_change, bubble: false }, long_press: { display: bubble, values: [ { label: number, action: command, value: mode_change_number }, { label: common_symbol, action: command, value: mode_change_common_symbol } ] } }
       space: { width: 3, tap: { action: space }, long_press: { label: "语音", action: voice, bubble: false } }
       enter: { width: 1.2, tap: { action: enter, bubble: false } }
-      comma: { tap: { label: "，", value: "," }, swipe_up: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
+      comma: { tap: { label: "，", value: "," }, swipe_down: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
       earth: { tap: { label: "@language", action: "toggle_ascii" }, long_press: { display: "bubble", values: [ { label: "选择输入法", action: "command", value: "show_ime_picker" } ] } }
 
   # 拼音 17 键：we/rt/yu/op、sd/fg/jk、xc/bn（对应方案 pinyin_17jian）
@@ -900,24 +900,24 @@ keyboard:
         # 第四行（控制行）：与 26 键同形，缺了就没有空格 / 回车 / 中英切换
         - [mode_change, comma, space, earth, enter]
     keys:
-      # swipe_up 数字按行序排布：上排 1-6、中排 7-0
-      q:  { tap: { label: "q", value: "q" }, swipe_up: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
-      we: { tap: { label: "we", value: "w" }, swipe_up: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "e" }, { action: commit, value: "W" }, { action: commit, value: "E" }] } }
-      rt: { tap: { label: "rt", value: "r" }, swipe_up: "3", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "t" }, { action: commit, value: "R" }, { action: commit, value: "T" }] } }
-      yu: { tap: { label: "yu", value: "y" }, swipe_up: "4", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "u" }, { action: commit, value: "Y" }, { action: commit, value: "U" }] } }
-      i:  { tap: { label: "i", value: "i" }, swipe_up: "5", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }] } }
-      op: { tap: { label: "op", value: "o" }, swipe_up: "6", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "p" }, { action: commit, value: "O" }, { action: commit, value: "P" }] } }
-      a:  { tap: { label: "a", value: "a" }, swipe_up: "7", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
-      sd: { tap: { label: "sd", value: "s" }, swipe_up: "8", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "d" }, { action: commit, value: "S" }, { action: commit, value: "D" }] } }
-      fg: { tap: { label: "fg", value: "f" }, swipe_up: "9", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "g" }, { action: commit, value: "F" }, { action: commit, value: "G" }] } }
-      h:  { tap: { label: "h", value: "h" }, swipe_up: "0", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
-      jk: { tap: { label: "jk", value: "j" }, swipe_up: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "k" }, { action: commit, value: "J" }, { action: commit, value: "K" }] } }
-      l:  { tap: { label: "l", value: "l" }, swipe_up: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
-      z:  { tap: { label: "z", value: "z" }, swipe_up: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
-      xc: { tap: { label: "xc", value: "x" }, swipe_up: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "c" }, { action: commit, value: "X" }, { action: commit, value: "C" }] } }
-      v:  { tap: { label: "v", value: "v" }, swipe_up: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
-      bn: { tap: { label: "bn", value: "b" }, swipe_up: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "n" }, { action: commit, value: "B" }, { action: commit, value: "N" }] } }
-      m:  { tap: { label: "m", value: "m" }, swipe_up: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
+      # swipe_down 数字按行序排布：上排 1-6、中排 7-0
+      q:  { tap: { label: "q", value: "q" }, swipe_down: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
+      we: { tap: { label: "we", value: "w" }, swipe_down: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "e" }, { action: commit, value: "W" }, { action: commit, value: "E" }] } }
+      rt: { tap: { label: "rt", value: "r" }, swipe_down: "3", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "t" }, { action: commit, value: "R" }, { action: commit, value: "T" }] } }
+      yu: { tap: { label: "yu", value: "y" }, swipe_down: "4", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "u" }, { action: commit, value: "Y" }, { action: commit, value: "U" }] } }
+      i:  { tap: { label: "i", value: "i" }, swipe_down: "5", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "I" }] } }
+      op: { tap: { label: "op", value: "o" }, swipe_down: "6", long_press: { display: "bubble", values: [{ action: commit, value: "o" }, { action: commit, value: "p" }, { action: commit, value: "O" }, { action: commit, value: "P" }] } }
+      a:  { tap: { label: "a", value: "a" }, swipe_down: "7", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
+      sd: { tap: { label: "sd", value: "s" }, swipe_down: "8", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "d" }, { action: commit, value: "S" }, { action: commit, value: "D" }] } }
+      fg: { tap: { label: "fg", value: "f" }, swipe_down: "9", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "g" }, { action: commit, value: "F" }, { action: commit, value: "G" }] } }
+      h:  { tap: { label: "h", value: "h" }, swipe_down: "0", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
+      jk: { tap: { label: "jk", value: "j" }, swipe_down: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "k" }, { action: commit, value: "J" }, { action: commit, value: "K" }] } }
+      l:  { tap: { label: "l", value: "l" }, swipe_down: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
+      z:  { tap: { label: "z", value: "z" }, swipe_down: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
+      xc: { tap: { label: "xc", value: "x" }, swipe_down: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "c" }, { action: commit, value: "X" }, { action: commit, value: "C" }] } }
+      v:  { tap: { label: "v", value: "v" }, swipe_down: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
+      bn: { tap: { label: "bn", value: "b" }, swipe_down: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "n" }, { action: commit, value: "B" }, { action: commit, value: "N" }] } }
+      m:  { tap: { label: "m", value: "m" }, swipe_down: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
       # ── 功能键（合并键段不继承 qwerty 段的手势，必须在此定义，否则 shift / 退格不显示）──
       # 与字母键同宽：第三行 6~7 个键，比首行多一两个，同宽时视觉最接近全键盘
       shift: { width: 1, tap: { action: command, value: shift_single }, double_tap: { action: command, value: shift_caps } }
@@ -925,7 +925,7 @@ keyboard:
       mode_change: { width: 1.2, tap: { action: command, value: mode_change, bubble: false }, long_press: { display: bubble, values: [ { label: number, action: command, value: mode_change_number }, { label: common_symbol, action: command, value: mode_change_common_symbol } ] } }
       space: { width: 3, tap: { action: space }, long_press: { label: "语音", action: voice, bubble: false } }
       enter: { width: 1.2, tap: { action: enter, bubble: false } }
-      comma: { tap: { label: "，", value: "," }, swipe_up: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
+      comma: { tap: { label: "，", value: "," }, swipe_down: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
       earth: { tap: { label: "@language", action: "toggle_ascii" }, long_press: { display: "bubble", values: [ { label: "选择输入法", action: "command", value: "show_ime_picker" } ] } }
 
   # 拼音 18 键：we/rt/io、sd/fg/jk、xc/bn（对应方案 pinyin_18jian）
@@ -942,25 +942,25 @@ keyboard:
         # 第四行（控制行）：与 26 键同形，缺了就没有空格 / 回车 / 中英切换
         - [mode_change, comma, space, earth, enter]
     keys:
-      # swipe_up 数字按行序排布：上排 1-7、中排 8-0
-      q:  { tap: { label: "q", value: "q" }, swipe_up: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
-      we: { tap: { label: "we", value: "w" }, swipe_up: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "e" }, { action: commit, value: "W" }, { action: commit, value: "E" }] } }
-      rt: { tap: { label: "rt", value: "r" }, swipe_up: "3", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "t" }, { action: commit, value: "R" }, { action: commit, value: "T" }] } }
-      y:  { tap: { label: "y", value: "y" }, swipe_up: "4", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }] } }
-      u:  { tap: { label: "u", value: "u" }, swipe_up: "5", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }] } }
-      io: { tap: { label: "io", value: "i" }, swipe_up: "6", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "o" }, { action: commit, value: "I" }, { action: commit, value: "O" }] } }
-      p:  { tap: { label: "p", value: "p" }, swipe_up: "7", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
-      a:  { tap: { label: "a", value: "a" }, swipe_up: "8", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
-      sd: { tap: { label: "sd", value: "s" }, swipe_up: "9", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "d" }, { action: commit, value: "S" }, { action: commit, value: "D" }] } }
-      fg: { tap: { label: "fg", value: "f" }, swipe_up: "0", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "g" }, { action: commit, value: "F" }, { action: commit, value: "G" }] } }
-      h:  { tap: { label: "h", value: "h" }, swipe_up: "”", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
-      jk: { tap: { label: "jk", value: "j" }, swipe_up: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "k" }, { action: commit, value: "J" }, { action: commit, value: "K" }] } }
-      l:  { tap: { label: "l", value: "l" }, swipe_up: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
-      z:  { tap: { label: "z", value: "z" }, swipe_up: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
-      xc: { tap: { label: "xc", value: "x" }, swipe_up: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "c" }, { action: commit, value: "X" }, { action: commit, value: "C" }] } }
-      v:  { tap: { label: "v", value: "v" }, swipe_up: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
-      bn: { tap: { label: "bn", value: "b" }, swipe_up: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "n" }, { action: commit, value: "B" }, { action: commit, value: "N" }] } }
-      m:  { tap: { label: "m", value: "m" }, swipe_up: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
+      # swipe_down 数字按行序排布：上排 1-7、中排 8-0
+      q:  { tap: { label: "q", value: "q" }, swipe_down: "1", long_press: { display: "bubble", values: [{ action: commit, value: "q" }, { action: commit, value: "Q" }] } }
+      we: { tap: { label: "we", value: "w" }, swipe_down: "2", long_press: { display: "bubble", values: [{ action: commit, value: "w" }, { action: commit, value: "e" }, { action: commit, value: "W" }, { action: commit, value: "E" }] } }
+      rt: { tap: { label: "rt", value: "r" }, swipe_down: "3", long_press: { display: "bubble", values: [{ action: commit, value: "r" }, { action: commit, value: "t" }, { action: commit, value: "R" }, { action: commit, value: "T" }] } }
+      y:  { tap: { label: "y", value: "y" }, swipe_down: "4", long_press: { display: "bubble", values: [{ action: commit, value: "y" }, { action: commit, value: "Y" }] } }
+      u:  { tap: { label: "u", value: "u" }, swipe_down: "5", long_press: { display: "bubble", values: [{ action: commit, value: "u" }, { action: commit, value: "U" }] } }
+      io: { tap: { label: "io", value: "i" }, swipe_down: "6", long_press: { display: "bubble", values: [{ action: commit, value: "i" }, { action: commit, value: "o" }, { action: commit, value: "I" }, { action: commit, value: "O" }] } }
+      p:  { tap: { label: "p", value: "p" }, swipe_down: "7", long_press: { display: "bubble", values: [{ action: commit, value: "p" }, { action: commit, value: "P" }] } }
+      a:  { tap: { label: "a", value: "a" }, swipe_down: "8", long_press: { display: "bubble", values: [{ action: commit, value: "a" }, { action: commit, value: "A" }] } }
+      sd: { tap: { label: "sd", value: "s" }, swipe_down: "9", long_press: { display: "bubble", values: [{ action: commit, value: "s" }, { action: commit, value: "d" }, { action: commit, value: "S" }, { action: commit, value: "D" }] } }
+      fg: { tap: { label: "fg", value: "f" }, swipe_down: "0", long_press: { display: "bubble", values: [{ action: commit, value: "f" }, { action: commit, value: "g" }, { action: commit, value: "F" }, { action: commit, value: "G" }] } }
+      h:  { tap: { label: "h", value: "h" }, swipe_down: "”", long_press: { display: "bubble", values: [{ action: commit, value: "h" }, { action: commit, value: "H" }] } }
+      jk: { tap: { label: "jk", value: "j" }, swipe_down: "-", long_press: { display: "bubble", values: [{ action: commit, value: "j" }, { action: commit, value: "k" }, { action: commit, value: "J" }, { action: commit, value: "K" }] } }
+      l:  { tap: { label: "l", value: "l" }, swipe_down: ")", long_press: { display: "bubble", values: [{ action: commit, value: "l" }, { action: commit, value: "L" }] } }
+      z:  { tap: { label: "z", value: "z" }, swipe_down: "*", long_press: { display: "bubble", values: [{ action: commit, value: "z" }, { action: commit, value: "Z" }] } }
+      xc: { tap: { label: "xc", value: "x" }, swipe_down: "@", long_press: { display: "bubble", values: [{ action: commit, value: "x" }, { action: commit, value: "c" }, { action: commit, value: "X" }, { action: commit, value: "C" }] } }
+      v:  { tap: { label: "v", value: "v" }, swipe_down: "?", long_press: { display: "bubble", values: [{ action: commit, value: "v" }, { action: commit, value: "V" }] } }
+      bn: { tap: { label: "bn", value: "b" }, swipe_down: "!", long_press: { display: "bubble", values: [{ action: commit, value: "b" }, { action: commit, value: "n" }, { action: commit, value: "B" }, { action: commit, value: "N" }] } }
+      m:  { tap: { label: "m", value: "m" }, swipe_down: "#", long_press: { display: "bubble", values: [{ action: commit, value: "m" }, { action: commit, value: "M" }] } }
       # ── 功能键（合并键段不继承 qwerty 段的手势，必须在此定义，否则 shift / 退格不显示）──
       # 与字母键同宽：第三行 6~7 个键，比首行多一两个，同宽时视觉最接近全键盘
       shift: { width: 1, tap: { action: command, value: shift_single }, double_tap: { action: command, value: shift_caps } }
@@ -968,7 +968,7 @@ keyboard:
       mode_change: { width: 1.2, tap: { action: command, value: mode_change, bubble: false }, long_press: { display: bubble, values: [ { label: number, action: command, value: mode_change_number }, { label: common_symbol, action: command, value: mode_change_common_symbol } ] } }
       space: { width: 3, tap: { action: space }, long_press: { label: "语音", action: voice, bubble: false } }
       enter: { width: 1.2, tap: { action: enter, bubble: false } }
-      comma: { tap: { label: "，", value: "," }, swipe_up: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
+      comma: { tap: { label: "，", value: "," }, swipe_down: { label: "。", value: "." } , long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }}
       earth: { tap: { label: "@language", action: "toggle_ascii" }, long_press: { display: "bubble", values: [ { label: "选择输入法", action: "command", value: "show_ime_picker" } ] } }
 
   # ── 大写数字键盘（对应方案 numbers）──
@@ -1030,7 +1030,7 @@ keyboard:
     #      键面字母用 keys.<id>.tap.label 覆盖（内置：1=分词、2=ABC…9=WXYZ），
     #      长按候选用 keys.<id>.long_press（未配置时用内置 2=A/B/C…9=W/X/Y/Z、1 无长按；
     #      配置后每项可用 action 触发任意动作，1 也能拥有长按候选），
-    #      手势在 keys.<id> 配置（下方内置默认：上滑直接输入键面数字）。
+    #      手势在 keys.<id> 配置（下方内置默认：下滑直接输入键面数字）。
     #   2. 功能键：candidates / symbol(符号) / number(数字面板) / space(空格) /
     #      earth(中英切换) / delete(退格) / clear(重输) / enter(回车)。
     #      组件与行为内置，位置可任意安排；键在行/列中的相对宽度用 keys.<id>.width 覆盖
@@ -1055,7 +1055,7 @@ keyboard:
       - "%"
     # ── 数字键手势（可自定义：在 xime.custom.yaml 的 keyboard.t9.keys 同路径覆盖）──
     # 键 id 为数字字符串 "1"~"9"（也可为 layout 中出现的自定义键 id）。
-    # 内置默认：上滑直接输入键面数字（无需切数字键盘）；下滑/左滑/右滑内置不绑定动作，
+    # 内置默认：下滑直接输入键面数字（无需切数字键盘）；上滑/左滑/右滑内置不绑定动作，
     # 可按键级自行配置（如 swipe_down: { label: "复制", action: "copy" }，
     # 或 switch_route: clipboard 打开剪贴板面板）。
     # 左右滑默认不绑定：横向滑动仍用于移动光标；某键配置了 swipe_left/swipe_right 后，
@@ -1073,18 +1073,18 @@ keyboard:
       # 滑动选择后上屏所选文本）直接写在下方，可按需修改；"1" 无长按为历史行为。
       # 注意 keys 覆盖是键级整体替换：在 xime.custom.yaml 覆盖某个数字键时，
       # 键面/长按/手势要一并写上，漏写的字段回退代码内置兜底。
-      "1": { tap: { label: "分词" }, swipe_up: { action: commit, value: "1", display: "key", bubble: false } }
-      "2": { tap: { label: "ABC" }, long_press: { display: "bubble", values: [{ action: commit, value: "A" }, { action: commit, value: "B" }, { action: commit, value: "C" }] }, swipe_up: { action: commit, value: "2", display: "key", bubble: false } }
-      "3": { tap: { label: "DEF" }, long_press: { display: "bubble", values: [{ action: commit, value: "D" }, { action: commit, value: "E" }, { action: commit, value: "F" }] }, swipe_up: { action: commit, value: "3", display: "key", bubble: false } }
-      "4": { tap: { label: "GHI" }, long_press: { display: "bubble", values: [{ action: commit, value: "G" }, { action: commit, value: "H" }, { action: commit, value: "I" }] }, swipe_up: { action: commit, value: "4", display: "key", bubble: false } }
-      "5": { tap: { label: "JKL" }, long_press: { display: "bubble", values: [{ action: commit, value: "J" }, { action: commit, value: "K" }, { action: commit, value: "L" }] }, swipe_up: { action: commit, value: "5", display: "key", bubble: false } }
-      "6": { tap: { label: "MNO" }, long_press: { display: "bubble", values: [{ action: commit, value: "M" }, { action: commit, value: "N" }, { action: commit, value: "O" }] }, swipe_up: { action: commit, value: "6", display: "key", bubble: false } }
-      "7": { tap: { label: "PQRS" }, long_press: { display: "bubble", values: [{ action: commit, value: "P" }, { action: commit, value: "Q" }, { action: commit, value: "R" }, { action: commit, value: "S" }] }, swipe_up: { action: commit, value: "7", display: "key", bubble: false } }
-      "8": { tap: { label: "TUV" }, long_press: { display: "bubble", values: [{ action: commit, value: "T" }, { action: commit, value: "U" }, { action: commit, value: "V" }] }, swipe_up: { action: commit, value: "8", display: "key", bubble: false } }
-      "9": { tap: { label: "WXYZ" }, long_press: { display: "bubble", values: [{ action: commit, value: "W" }, { action: commit, value: "X" }, { action: commit, value: "Y" }, { action: commit, value: "Z" }] }, swipe_up: { action: commit, value: "9", display: "key", bubble: false } }
-      # 空格上滑直接输入 0（不经九键组合，与数字键上滑同路径）；
+      "1": { tap: { label: "分词" }, swipe_down: { action: commit, value: "1", display: "key", bubble: false } }
+      "2": { tap: { label: "ABC" }, long_press: { display: "bubble", values: [{ action: commit, value: "A" }, { action: commit, value: "B" }, { action: commit, value: "C" }] }, swipe_down: { action: commit, value: "2", display: "key", bubble: false } }
+      "3": { tap: { label: "DEF" }, long_press: { display: "bubble", values: [{ action: commit, value: "D" }, { action: commit, value: "E" }, { action: commit, value: "F" }] }, swipe_down: { action: commit, value: "3", display: "key", bubble: false } }
+      "4": { tap: { label: "GHI" }, long_press: { display: "bubble", values: [{ action: commit, value: "G" }, { action: commit, value: "H" }, { action: commit, value: "I" }] }, swipe_down: { action: commit, value: "4", display: "key", bubble: false } }
+      "5": { tap: { label: "JKL" }, long_press: { display: "bubble", values: [{ action: commit, value: "J" }, { action: commit, value: "K" }, { action: commit, value: "L" }] }, swipe_down: { action: commit, value: "5", display: "key", bubble: false } }
+      "6": { tap: { label: "MNO" }, long_press: { display: "bubble", values: [{ action: commit, value: "M" }, { action: commit, value: "N" }, { action: commit, value: "O" }] }, swipe_down: { action: commit, value: "6", display: "key", bubble: false } }
+      "7": { tap: { label: "PQRS" }, long_press: { display: "bubble", values: [{ action: commit, value: "P" }, { action: commit, value: "Q" }, { action: commit, value: "R" }, { action: commit, value: "S" }] }, swipe_down: { action: commit, value: "7", display: "key", bubble: false } }
+      "8": { tap: { label: "TUV" }, long_press: { display: "bubble", values: [{ action: commit, value: "T" }, { action: commit, value: "U" }, { action: commit, value: "V" }] }, swipe_down: { action: commit, value: "8", display: "key", bubble: false } }
+      "9": { tap: { label: "WXYZ" }, long_press: { display: "bubble", values: [{ action: commit, value: "W" }, { action: commit, value: "X" }, { action: commit, value: "Y" }, { action: commit, value: "Z" }] }, swipe_down: { action: commit, value: "9", display: "key", bubble: false } }
+      # 空格下滑直接输入 0（不经九键组合，与数字键下滑同路径）；
       # 功能键也可按此方式配置手势（space/earth/delete/clear/enter 等）
-      space: { swipe_up: { action: commit, value: "0", display: "key", bubble: false } }
+      space: { swipe_down: { action: commit, value: "0", display: "key", bubble: false } }
 
   # 笔画键盘配置
   # 注意：本键盘不支持 button_layout（按键布局模式），固定 standard 键面布局；
@@ -1102,24 +1102,24 @@ keyboard:
       - "！"
       - "~"
     # ── 笔画键手势（可自定义：在 xime.custom.yaml 的 keyboard.stroke.keys 同路径覆盖）──
-    # 键 id 为键面标签；内置默认：上滑输入对应数字（与历史行为一致，此前版本该手势
+    # 键 id 为键面标签；内置默认：下滑输入对应数字（与历史行为一致，此前版本该手势
     # 因缺少滑动提示文本实际不触发，现修复生效），下滑可按需绑定编辑动作。
     # display：key（画在键面）/ bubble（不画键面，留给气泡）/ both；bubble 独立控制
-    # 运行时是否弹气泡（默认 true）。上滑内置 display: "key" + bubble: false（不弹气泡，
+    # 运行时是否弹气泡（默认 true）。下滑内置 display: "key" + bubble: false（不弹气泡，
     # 数字提示由键面角标承担）；tap 内置 bubble: false（按压不弹预览气泡，与九键拼音
     # 键盘的无气泡交互对齐）。手势功能与提示相互独立。
     keys:
-      "一": { tap: { bubble: false }, swipe_up: { action: commit, value: "1", display: "key", bubble: false } }
-      "丨": { tap: { bubble: false }, swipe_up: { action: commit, value: "2", display: "key", bubble: false } }
-      "丿": { tap: { bubble: false }, swipe_up: { action: commit, value: "3", display: "key", bubble: false } }
-      "丶": { tap: { bubble: false }, swipe_up: { action: commit, value: "4", display: "key", bubble: false } }
-      "乛": { tap: { bubble: false }, swipe_up: { action: commit, value: "5", display: "key", bubble: false } }
-      "*": { tap: { bubble: false }, swipe_up: { action: commit, value: "6", display: "key", bubble: false } }
-      "分词": { tap: { bubble: false }, swipe_up: { action: commit, value: "7", display: "key", bubble: false } }
-      "，": { tap: { bubble: false }, swipe_up: { action: commit, value: "8", display: "key", bubble: false } }
-      "英": { tap: { bubble: false }, swipe_up: { action: commit, value: "9", display: "key", bubble: false } }
-      # 空格上滑直接输入 0（与笔画键上滑同路径，直接上屏）
-      space: { swipe_up: { action: commit, value: "0", display: "key", bubble: false } }
+      "一": { tap: { bubble: false }, swipe_down: { action: commit, value: "1", display: "key", bubble: false } }
+      "丨": { tap: { bubble: false }, swipe_down: { action: commit, value: "2", display: "key", bubble: false } }
+      "丿": { tap: { bubble: false }, swipe_down: { action: commit, value: "3", display: "key", bubble: false } }
+      "丶": { tap: { bubble: false }, swipe_down: { action: commit, value: "4", display: "key", bubble: false } }
+      "乛": { tap: { bubble: false }, swipe_down: { action: commit, value: "5", display: "key", bubble: false } }
+      "*": { tap: { bubble: false }, swipe_down: { action: commit, value: "6", display: "key", bubble: false } }
+      "分词": { tap: { bubble: false }, swipe_down: { action: commit, value: "7", display: "key", bubble: false } }
+      "，": { tap: { bubble: false }, swipe_down: { action: commit, value: "8", display: "key", bubble: false } }
+      "英": { tap: { bubble: false }, swipe_down: { action: commit, value: "9", display: "key", bubble: false } }
+      # 空格下滑直接输入 0（与笔画键下滑同路径，直接上屏）
+      space: { swipe_down: { action: commit, value: "0", display: "key", bubble: false } }
 
   # 手写键盘配置
   # schemas 声明使用手写布局的方案：手写不经过 rime 引擎（由 HandwritingEngine

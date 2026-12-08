@@ -374,10 +374,11 @@ private fun StrokeKeyboardContent(
     fun swipesFor(id: String, fallbackDigit: String): StrokeKeySwipes {
         val gesture = KeysConfigHelper.getStrokeKeyGesture(id)
         if (gesture == null || (gesture.swipeUp == null && gesture.swipeDown == null)) {
-            // 回退行为与内置默认（display: "key"）一致：仅键面提示，无滑动气泡
+            // 回退行为与内置默认（display: "key"）一致：仅键面提示，无滑动气泡。
+            // 附字统一放在下滑（与内置 stroke 段同向），上滑留空给用户自定义。
             return StrokeKeySwipes(
-                onSwipeUp = { onKeyPress(fallbackDigit) },
-                swipeUpKeyLabel = if (hintsActive) fallbackDigit else null,
+                onSwipeDown = { onKeyPress(fallbackDigit) },
+                swipeDownKeyLabel = if (hintsActive) fallbackDigit else null,
             )
         }
         fun hint(def: KeyAction?): String? =
@@ -596,9 +597,11 @@ private fun StrokeKeyboardContent(
                     shadowShapeRadius = shadowShapeRadius,
                     fontSize = ctrlFontSize,
                 )
-                // 空格上滑（keyboard.stroke.keys.space.swipe_up，内置配置为直接输入 "0"）：
-                // 与笔画键上滑同路径（直接上屏，不经 rime 组合）
-                val spaceSwipe = KeysConfigHelper.getStrokeKeyGesture("space")?.swipeUp
+                // 空格下滑附字（keyboard.stroke.keys.space.swipe_down，内置配置为直接输入 "0"）：
+                // 与笔画键下滑同路径（直接上屏，不经 rime 组合）
+                val spaceGesture = KeysConfigHelper.getStrokeKeyGesture("space")
+                val spaceSwipeUp = spaceGesture?.swipeUp
+                val spaceSwipeDown = spaceGesture?.swipeDown
                 StrokeSpaceButton(
                     onKeyPress = onKeyPress,
                     onKeyPressDown = onKeyPressDown,
@@ -608,9 +611,12 @@ private fun StrokeKeyboardContent(
                     shadowEnabled = shadowEnabled,
                     shadowElevation = shadowElevation,
                     shadowShapeRadius = shadowShapeRadius,
-                    onSwipeUp = swipeHandlerFor(spaceSwipe, onKeyPress, onGestureAction),
-                    swipeUpBadge = if (hintsActive && spaceSwipe?.display != DisplayMode.BUBBLE)
-                        spaceSwipe?.label?.ifEmpty { spaceSwipe?.value } else null,
+                    onSwipeUp = swipeHandlerFor(spaceSwipeUp, onKeyPress, onGestureAction),
+                    swipeUpBadge = if (hintsActive && spaceSwipeUp?.display != DisplayMode.BUBBLE)
+                        spaceSwipeUp?.label?.ifEmpty { spaceSwipeUp?.value } else null,
+                    onSwipeDown = swipeHandlerFor(spaceSwipeDown, onKeyPress, onGestureAction),
+                    swipeDownBadge = if (hintsActive && spaceSwipeDown?.display != DisplayMode.BUBBLE)
+                        spaceSwipeDown?.label?.ifEmpty { spaceSwipeDown?.value } else null,
                     schemaName = schemaName,
                     isSttEnabled = isSttEnabled,
                     voiceSticky = voiceSticky,
@@ -932,6 +938,10 @@ private fun StrokeSpaceButton(
     onSwipeUp: (() -> Unit)? = null,
     /** 上滑键面角标（display: key 时显示，通常为滑动目标字符如 "0"）。 */
     swipeUpBadge: String? = null,
+    /** 下滑动作（keyboard.stroke.keys.space.swipe_down；键面附字走这一侧）。 */
+    onSwipeDown: (() -> Unit)? = null,
+    /** 下滑键面角标（display: key 时显示，如空格附字 "0"）。 */
+    swipeDownBadge: String? = null,
     schemaName: String = "",
     isSttEnabled: Boolean = false,
     voiceSticky: Boolean = false,
@@ -943,6 +953,7 @@ private fun StrokeSpaceButton(
     val currentOnKeyPress by rememberUpdatedState(onKeyPress)
     val currentOnVoiceModeChange by rememberUpdatedState(onVoiceModeChange)
     val currentOnSwipeUp by rememberUpdatedState(onSwipeUp)
+    val currentOnSwipeDown by rememberUpdatedState(onSwipeDown)
     val drawShadow = keyShadowEnabled(shadowEnabled)
     val shadowModifier = remember(drawShadow, shadowElevation, shadowShapeRadius, density, backgroundColor) {
         if (drawShadow) {
@@ -995,11 +1006,11 @@ private fun StrokeSpaceButton(
                     }
                 )
             }
-            .pointerInput(voiceSticky, onSwipeUp) {
-                // 空格上滑（如直接输入数字 0）：纵向拖动超阈值触发一次。
+            .pointerInput(voiceSticky, onSwipeUp, onSwipeDown) {
+                // 空格滑动附字（如直接输入数字 0）：纵向拖动超阈值触发一次（上滑/下滑各一次）。
                 // 与 detectTapGestures 共存：拖动时 tap 自动取消，点击/长按语音不受影响；
-                // 常驻语音态不响应上滑。仅在已触发后消费事件，不干扰横向光标手势。
-                if (onSwipeUp == null || voiceSticky) return@pointerInput
+                // 常驻语音态不响应滑动。仅在已触发后消费事件，不干扰横向光标手势。
+                if ((onSwipeUp == null && onSwipeDown == null) || voiceSticky) return@pointerInput
                 var totalY = 0f
                 var triggered = false
                 val thresholdPx = 50.dp.toPx()
@@ -1010,6 +1021,10 @@ private fun StrokeSpaceButton(
                         if (!triggered && totalY < -thresholdPx) {
                             triggered = true
                             currentOnSwipeUp?.invoke()
+                        }
+                        if (!triggered && totalY > thresholdPx) {
+                            triggered = true
+                            currentOnSwipeDown?.invoke()
                         }
                         if (triggered) change.consume()
                     },
@@ -1071,7 +1086,7 @@ private fun StrokeSpaceButton(
                 )
             }
         }
-        // 上滑手势键面角标（如 "0"）：与数字键上滑数字提示（swipeUpKeyLabel）同位同样式
+        // 上滑手势键面角标（如空格键的 "0"）：画在右上角，与下滑数字提示（键底）区分
         if (swipeUpBadge != null) {
             Text(
                 text = swipeUpBadge,
@@ -1083,6 +1098,20 @@ private fun StrokeSpaceButton(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 4.dp, end = 4.dp)
+            )
+        }
+        // 下滑手势键面角标：与按键组件一致画在键底（上=右上角、下=底部）
+        if (swipeDownBadge != null) {
+            Text(
+                text = swipeDownBadge,
+                color = textColor.copy(alpha = 0.6f),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                lineHeight = 1.sp,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 4.dp, end = 4.dp)
             )
         }
     }

@@ -524,25 +524,34 @@ internal fun dispatchLongPressSelection(
 }
 
 /**
- * 上滑手势处理器（26 键字母区标准/紧凑两套渲染共用）。
+ * 上滑/下滑槽位共用的处理器（26 键字母区标准/紧凑两套渲染共用）。
  *
- * - 未配置 swipe_up 且无旧默认表取值 → 返回 null（不检测上滑）；
- * - `action: none` → 生成空处理器「吸收」上滑（不上屏），与下滑/左右滑一致，
- *   避免竖向拖拽被落点点击判定误打出一个字符；
+ * - 槽位未配置且无旧默认表取值 → 返回 null（不检测该方向）；
+ * - `action: none` → 生成空处理器「吸收」滑动（不上屏），避免竖向拖拽被落点点击判定误打出一个字符；
  * - 其余交给 [dispatchKeyActionOrPress]（显式 commit / 各动作 → 手势分发；
- *   槽位默认 commit/未配置 → 原有上滑按键路由）。
+ *   槽位默认 commit/未配置 → 按键路由）。
  */
+internal fun swipeSlotHandlerFor(
+    action: KeyAction?,
+    fallbackValue: String?,
+    onKeyPress: (String) -> Unit,
+    onCommitText: ((String) -> Unit)?,
+    onGestureAction: ((GestureAction, String) -> Unit)?,
+): ((String) -> Unit)? {
+    if (action == null && fallbackValue == null) return null
+    // 参数为按键组件回传的提示文本（本处理器用不到，忽略）
+    return { _: String -> dispatchKeyActionOrPress(action, fallbackValue, onKeyPress, onCommitText, onGestureAction) }
+}
+
+/** 上滑处理器；下滑附字与上滑同一语义，共用 [swipeSlotHandlerFor]。 */
 internal fun swipeUpHandlerFor(
     swipeUp: KeyAction?,
     commitValue: String?,
     onKeyPress: (String) -> Unit,
     onCommitText: ((String) -> Unit)?,
     onGestureAction: ((GestureAction, String) -> Unit)?,
-): ((String) -> Unit)? {
-    if (swipeUp == null && commitValue == null) return null
-    // 参数为按键组件回传的上滑提示文本（本处理器用不到，忽略）
-    return { _: String -> dispatchKeyActionOrPress(swipeUp, commitValue, onKeyPress, onCommitText, onGestureAction) }
-}
+): ((String) -> Unit)? =
+    swipeSlotHandlerFor(swipeUp, commitValue, onKeyPress, onCommitText, onGestureAction)
 
 /**
  * 功能键（enter / 面板键 / 光标键 / caps 等）的通用手势装配。
@@ -1425,7 +1434,6 @@ private fun CommaCell(env: QwertyRowEnv, modifier: Modifier) {
     val k2SwipeUpCommitValue = k2SwipeUpValue
     val k2SwipeDownRaw = k2KeyGesture?.swipeDown
     val k2SwipeDownLabel = k2SwipeDownRaw?.label?.takeIf { it.isNotEmpty() }
-    val k2SwipeDownAction = k2SwipeDownRaw?.action
     val k2SwipeDownValue = k2SwipeDownRaw?.value
     val k2SwipeDownDisplay = k2SwipeDownRaw?.display ?: DisplayMode.BOTH
     val k2SwipeDownBubble = k2SwipeDownRaw?.bubble ?: true
@@ -1448,21 +1456,16 @@ private fun CommaCell(env: QwertyRowEnv, modifier: Modifier) {
             }
         }
     }
-    val k2OnSwipeDown: ((String) -> Unit)? = if (k2SwipeDownAction != null) {
-        remember(k2SwipeDownAction, k2SwipeDownValue, k2SwipeDownLabel, env.onKeyPress, env.onGestureAction, env.onCommitText) {
-            // 与字母区一致：下滑只写 action（无 label）也能触发；值取 value、其次 label；
-            // action:none 同样生成处理器以「吸收」下滑，避免竖向拖拽被判成点击而打出字符。
-            { _: String ->
-                val text = k2SwipeDownValue?.takeIf { it.isNotEmpty() } ?: k2SwipeDownLabel.orEmpty()
-                if (k2SwipeDownAction == GestureAction.COMMIT) {
-                    (env.onCommitText ?: env.onKeyPress)(text)
-                } else {
-                    env.onGestureAction?.invoke(k2SwipeDownAction, text)
-                }
-                Unit
-            }
-        }
-    } else null
+    val k2OnSwipeDown: ((String) -> Unit)? = remember(
+        k2SwipeDownRaw, k2SwipeDownValue, k2SwipeDownLabel, env.onKeyPress, env.onGestureAction, env.onCommitText
+    ) {
+        // 与字母区一致：下滑附字走按键路由，action:none 吸收下滑不误打字符
+        swipeSlotHandlerFor(
+            k2SwipeDownRaw,
+            k2SwipeDownValue?.takeIf { it.isNotEmpty() } ?: k2SwipeDownLabel,
+            env.onKeyPress, env.onCommitText, env.onGestureAction,
+        )
+    }
     val k2OnLongPressSelect: ((String) -> Unit)? = remember(k2LongPressGestureMap, env.onGestureAction, env.onCommitText, env.onKeyPress) {
         { selectedLabel: String ->
             dispatchLongPressSelection(
@@ -1549,7 +1552,6 @@ private fun EarthCell(env: QwertyRowEnv, modifier: Modifier) {
     val k4SwipeUpText = if (k4SwipeUpBubble) k4SwipeUpLabel.takeIf { it.isNotEmpty() } else null
     val k4SwipeDownRaw = k4KeyGesture?.swipeDown
     val k4SwipeDownLabel = k4SwipeDownRaw?.label?.takeIf { it.isNotEmpty() }
-    val k4SwipeDownAction = k4SwipeDownRaw?.action
     val k4SwipeDownValue = k4SwipeDownRaw?.value
     val k4SwipeDownDisplay = k4SwipeDownRaw?.display ?: DisplayMode.BOTH
     val k4SwipeDownBubble = k4SwipeDownRaw?.bubble ?: true
@@ -1576,21 +1578,16 @@ private fun EarthCell(env: QwertyRowEnv, modifier: Modifier) {
     val k4OnSwipe: ((String) -> Unit)? = swipeUpHandlerFor(
         k4SwipeUpRaw, k4SwipeUpValue, env.onKeyPress, env.onCommitText, env.onGestureAction,
     )
-    val k4OnSwipeDown: ((String) -> Unit)? = if (k4SwipeDownAction != null) {
-        remember(k4SwipeDownAction, k4SwipeDownValue, k4SwipeDownLabel, env.onKeyPress, env.onGestureAction, env.onCommitText) {
-            // 与字母区一致：下滑只写 action（无 label）也能触发；值取 value、其次 label；
-            // action:none 同样生成处理器以「吸收」下滑，避免竖向拖拽被判成点击而打出字符。
-            { _: String ->
-                val text = k4SwipeDownValue?.takeIf { it.isNotEmpty() } ?: k4SwipeDownLabel.orEmpty()
-                if (k4SwipeDownAction == GestureAction.COMMIT) {
-                    (env.onCommitText ?: env.onKeyPress)(text)
-                } else {
-                    env.onGestureAction?.invoke(k4SwipeDownAction, text)
-                }
-                Unit
-            }
-        }
-    } else null
+    val k4OnSwipeDown: ((String) -> Unit)? = remember(
+        k4SwipeDownRaw, k4SwipeDownValue, k4SwipeDownLabel, env.onKeyPress, env.onGestureAction, env.onCommitText
+    ) {
+        // 与字母区一致：下滑附字走按键路由，action:none 吸收下滑不误打字符
+        swipeSlotHandlerFor(
+            k4SwipeDownRaw,
+            k4SwipeDownValue?.takeIf { it.isNotEmpty() } ?: k4SwipeDownLabel,
+            env.onKeyPress, env.onCommitText, env.onGestureAction,
+        )
+    }
     val k4OnLongPressSelect: ((String) -> Unit)? = remember(k4LongPressGestureMap, env.onGestureAction, env.onCommitText, env.onKeyPress) {
         { selectedLabel: String ->
             dispatchLongPressSelection(
@@ -1784,7 +1781,6 @@ fun KeyboardRowWithConfig(
             val swipeUpCommitValue = KeysConfigHelper.getSwipeUpCommitValue(key, isAsciiMode)
             val swipeDownRaw = KeysConfigHelper.getKeyGesture(key, isAsciiMode)?.swipeDown
             val swipeDownLabel = swipeDownRaw?.label?.takeIf { it.isNotEmpty() }
-            val swipeDownAction = swipeDownRaw?.action
             val swipeDownValue = swipeDownRaw?.value
             val swipeDownDisplay = swipeDownRaw?.display ?: DisplayMode.BOTH
             val swipeDownBubble = swipeDownRaw?.bubble ?: true
@@ -1864,23 +1860,18 @@ fun KeyboardRowWithConfig(
                         }
                     }
                 }
-            // 下滑手势与提示文本解耦：只写 action（无 label）也能触发。
-            // 注意 action:none 也要生成处理器：它由动作分发空实现「吸收」下滑，
-            // 否则竖向拖拽会走落点点击判定（shouldClick 只看横向位移）而误打出一个字母。
-            // 传给动作的值优先 value、其次 label，都没有时为空串（仅对无需值的动作有意义）。
-            val onSwipeDown: ((String) -> Unit)? = if (swipeDownAction != null) {
-                remember(key, onKeyPress, onGestureAction, onCommitText, swipeDownAction, swipeDownValue, swipeDownLabel) {
-                    { _: String ->
-                        val text = swipeDownValue?.takeIf { it.isNotEmpty() } ?: swipeDownLabel.orEmpty()
-                        if (swipeDownAction == GestureAction.COMMIT) {
-                            (onCommitText ?: onKeyPress)(text)
-                        } else {
-                            onGestureAction?.invoke(swipeDownAction, text)
-                        }
-                        Unit
-                    }
-                }
-            } else null
+            // 下滑附字（数字/符号）：与上滑同一条分发——槽位默认 commit 走按键路由
+            //（保留组合态/候选/全半角/简繁语义）；action:none 同样生成处理器「吸收」下滑，
+            // 否则竖向拖拽会走落点点击判定而误打出一个字母。
+            val onSwipeDown: ((String) -> Unit)? = remember(
+                key, swipeDownRaw, swipeDownValue, swipeDownLabel, onKeyPress, onCommitText, onGestureAction
+            ) {
+                swipeSlotHandlerFor(
+                    swipeDownRaw,
+                    swipeDownValue?.takeIf { it.isNotEmpty() } ?: swipeDownLabel,
+                    onKeyPress, onCommitText, onGestureAction,
+                )
+            }
             val onLongPressSelect: ((String) -> Unit)? = remember(key, longPressGestureMap, onGestureAction, onCommitText, onKeyPress) { { selectedLabel: String ->
                 dispatchLongPressSelection(
                     selectedLabel, longPressGestureMap, onKeyPress, onCommitText, onGestureAction)
@@ -1936,6 +1927,10 @@ fun KeyboardRowWithConfig(
                     swipeDownText = swipeDownText,
                     swipeUpKeyLabel = swipeUpKeyLabel,
                     swipeDownKeyLabel = swipeDownKeyLabel,
+                    // 26 键键面窄：下滑附字（g 的引号等）居中贴底会压到带下伸部的主字母，
+                    // 改由角标画在右上角。badgeText 与 swipeDownKeyLabel 相同，
+                    // 下滑提示层会自动去重，不会再在键底重复画一遍。
+                    badgeText = swipeDownKeyLabel?.takeIf { it.length == 1 && displayText.length == 1 },
                     onSwipe = onSwipeUp,
                     onSwipeDown = onSwipeDown,
                     onSwipeLeft = onSwipeLeft,

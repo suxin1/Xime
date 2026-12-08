@@ -2777,14 +2777,13 @@ object KeysConfigHelper {
         return configMap[key.lowercase()]?.swipeDown?.bubble ?: true
     }
 
-    private fun getDefaultSwipeUp(): Map<String, String> = mapOf(
-        "q" to "1", "w" to "2", "e" to "3", "r" to "4", "t" to "5",
-        "y" to "6", "u" to "7", "i" to "8", "o" to "9", "p" to "0",
-        "a" to "!", "s" to "@", "d" to "#", "f" to "$", "g" to "%",
-        "h" to "^", "j" to "&", "k" to "(", "l" to ")",
-        "z" to "|", "x" to "*", "c" to "\\", "v" to "?", "b" to "_",
-        "n" to "-", "m" to "+"
-    )
+    /**
+     * 旧默认上滑符号表：已废弃，恒为空。
+     *
+     * 内置布局把键面附字（数字/符号）放在 `swipe_down`，26 键字母键也全部显式配置，
+     * 未配置 `swipe_up` 的键就该「没有上滑」——再回退旧符号表会画出与手势无关的提示。
+     */
+    private fun getDefaultSwipeUp(): Map<String, String> = emptyMap()
     
     private fun getDefaultSwipeDownEnglish(): Map<String, String> = mapOf(
         "q" to "Q", "w" to "W", "e" to "E", "r" to "R", "t" to "T",

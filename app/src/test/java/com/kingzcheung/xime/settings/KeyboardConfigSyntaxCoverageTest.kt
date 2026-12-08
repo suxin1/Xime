@@ -462,6 +462,35 @@ class KeyboardConfigSyntaxCoverageTest {
         assertNoDanglingUseRefs(text, presets, "xime.yaml")
     }
 
+    @Test
+    fun `内置布局的键面附字都放在下滑`() {
+        val text = assetXimeYaml()
+        // 26 键字母区：附字（数字/符号）在下滑；五笔字根换到上滑
+        for (section in listOf("qwerty", "qwerty_en", "qwerty_tablet", "qwerty_en_tablet")) {
+            val keys = KeysConfigHelper.parseKeyboardYamlSection(text, section)!!
+            for (id in listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "a", "m", "z")) {
+                val binding = keys[id] ?: error("$section 缺少键 $id")
+                val down = binding.swipeDown
+                assertTrue("$section 的 $id 附字应在 swipe_down", down != null && down.value.isNotEmpty())
+                if (section in setOf("qwerty", "qwerty_tablet")) {
+                    // 五笔字根：仅显示不上屏，走 action:none
+                    assertEquals("$section 的 $id 字根应在上滑", GestureAction.NONE, binding.swipeUp?.action)
+                } else {
+                    assertNull("$section 的 $id 不应再有上滑", binding.swipeUp)
+                }
+            }
+        }
+        // 九键/笔画：数字键与空格附字同样在下滑
+        for (section in listOf("t9", "stroke")) {
+            val keys = KeysConfigHelper.parseKeyboardYamlSection(text, section)!!
+            assertTrue("$section keys 不应为空", keys.isNotEmpty())
+            for ((id, binding) in keys) {
+                assertNull("$section 的 $id 不应再有上滑手势", binding.swipeUp)
+                assertNotNull("$section 的 $id 附字应在 swipe_down", binding.swipeDown)
+            }
+        }
+    }
+
     // ═══ 4. 未知字段行为固化（哨兵）═══
 
     @Test

@@ -181,7 +181,7 @@ class KeyboardT9ConfigTest {
             listOf("W", "X", "Y", "Z"),
             bindings["9"]?.longPress?.values?.map { it.label.ifEmpty { it.value } },
         )
-        // 手势内置默认不变：上滑直接输入键面数字
-        assertEquals("2", bindings["2"]?.swipeUp?.value)
+        // 手势内置默认不变：下滑直接输入键面数字
+        assertEquals("2", bindings["2"]?.swipeDown?.value)
     }
 }

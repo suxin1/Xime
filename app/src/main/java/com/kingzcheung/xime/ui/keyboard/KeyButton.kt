@@ -1110,7 +1110,9 @@ fun SwipeableKeyButton(
                 )
             }
 
-            if (!swipeDownKeyLabel.isNullOrEmpty()) {
+            // 下滑提示与角标文字相同（如九键/笔画下滑输入键面数字）时同样不重复渲染：
+            // 角标已表达该信息，再在键底画一遍会在同一个键上出现两个相同数字。
+            if (!swipeDownKeyLabel.isNullOrEmpty() && swipeDownKeyLabel != badgeText) {
                 // 多行处理与上滑提示同款（含 \n 完整渲染，单行 ≤4 字符截断）
                 val hintLineCount = swipeDownKeyLabel.count { it == '\n' } + 1
                 val displayText = if (hintLineCount > 1) swipeDownKeyLabel

@@ -394,13 +394,13 @@ class KeyboardGestureConfigTest {
         assertNull(zh["z"])
     }
 
-    // ── 上滑默认值回退（旧默认符号表只在未配置 swipe_up 时生效） ──
+    // ── 旧默认上滑符号表已废弃（键面附字改到下滑，未配置上滑就真的没有上滑） ──
 
     @Test
-    fun `未配置 swipe_up 的键回退旧默认表`() {
+    fun `未配置 swipe_up 的键没有上滑`() {
         KeysConfigHelper.setKeyGestureConfigForTest(emptyMap())
-        assertEquals("1", KeysConfigHelper.getSwipeUpCommitValue("q"))
-        assertEquals("1", KeysConfigHelper.getSwipeUpLabel("q"))
+        assertNull(KeysConfigHelper.getSwipeUpCommitValue("q"))
+        assertNull(KeysConfigHelper.getSwipeUpLabel("q"))
     }
 
     @Test

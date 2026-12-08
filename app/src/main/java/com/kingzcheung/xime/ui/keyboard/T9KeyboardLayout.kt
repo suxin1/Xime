@@ -733,9 +733,11 @@ private fun T9KeyboardContent(
                 shadowShapeRadius = shadowShapeRadius,
             )
             "space" -> {
-                // 空格上滑（keyboard.t9.keys.space.swipe_up，内置配置为直接输入 "0"）：
-                // commitDirect 直接上屏（与数字键上滑同路径，不经 T9 数字组合）
-                val spaceSwipe = KeysConfigHelper.getT9KeyGesture("space")?.swipeUp
+                // 空格下滑附字（keyboard.t9.keys.space.swipe_down，内置配置为直接输入 "0"）：
+                // commitDirect 直接上屏（与数字键下滑同路径，不经 T9 数字组合）
+                val spaceGesture = KeysConfigHelper.getT9KeyGesture("space")
+                val spaceSwipeUp = spaceGesture?.swipeUp
+                val spaceSwipeDown = spaceGesture?.swipeDown
                 T9SpaceKey(
                     schemaName = uiState.schemaName, isSttEnabled = uiState.isSttEnabled,
                     voiceSticky = uiState.voiceSticky,
@@ -744,9 +746,12 @@ private fun T9KeyboardContent(
                     backgroundColor = keyBackgroundColor, textColor = keyTextColor,
                     modifier = modifier,
                     shadowEnabled = shadowEnabled, shadowElevation = shadowElevation, shadowShapeRadius = shadowShapeRadius,
-                    onSwipeUp = swipeHandlerFor(spaceSwipe, commitDirect, callbacks.onGestureAction),
-                    swipeUpBadge = if (hintsActive && spaceSwipe?.display != DisplayMode.BUBBLE)
-                        spaceSwipe?.label?.ifEmpty { spaceSwipe?.value } else null,
+                    onSwipeUp = swipeHandlerFor(spaceSwipeUp, commitDirect, callbacks.onGestureAction),
+                    swipeUpBadge = if (hintsActive && spaceSwipeUp?.display != DisplayMode.BUBBLE)
+                        spaceSwipeUp?.label?.ifEmpty { spaceSwipeUp?.value } else null,
+                    onSwipeDown = swipeHandlerFor(spaceSwipeDown, commitDirect, callbacks.onGestureAction),
+                    swipeDownBadge = if (hintsActive && spaceSwipeDown?.display != DisplayMode.BUBBLE)
+                        spaceSwipeDown?.label?.ifEmpty { spaceSwipeDown?.value } else null,
                 )
             }
             "earth" -> IconKeyButton(
@@ -1165,12 +1170,17 @@ private fun T9SpaceKey(
     onSwipeUp: (() -> Unit)? = null,
     /** 上滑键面角标（display: key 时显示，通常为滑动目标字符如 "0"）。 */
     swipeUpBadge: String? = null,
+    /** 下滑动作（keyboard.t9.keys.space.swipe_down；键面附字走这一侧）。 */
+    onSwipeDown: (() -> Unit)? = null,
+    /** 下滑键面角标（display: key 时显示，如空格附字 "0"）。 */
+    swipeDownBadge: String? = null,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
     val currentOnKeyPress by rememberUpdatedState(onKeyPress)
     val currentOnVoiceModeChange by rememberUpdatedState(onVoiceModeChange)
     val currentOnSwipeUp by rememberUpdatedState(onSwipeUp)
+    val currentOnSwipeDown by rememberUpdatedState(onSwipeDown)
     val density = LocalDensity.current
     val spaceDrawShadow = keyShadowEnabled(shadowEnabled)
     val spaceShadowModifier = remember(spaceDrawShadow, shadowElevation, shadowShapeRadius, density, backgroundColor) {
@@ -1224,11 +1234,11 @@ private fun T9SpaceKey(
                     }
                 )
             }
-            .pointerInput(voiceSticky, onSwipeUp) {
-                // 空格上滑（如直接输入数字 0）：纵向拖动超阈值触发一次。
+            .pointerInput(voiceSticky, onSwipeUp, onSwipeDown) {
+                // 空格滑动附字（如直接输入数字 0）：纵向拖动超阈值触发一次（上滑/下滑各一次）。
                 // 与 detectTapGestures 共存：拖动时 tap 自动取消，点击/长按语音不受影响；
-                // 语音常驻态（轻触结束语音）不响应上滑。仅在已触发后消费事件，不干扰横向光标手势。
-                if (onSwipeUp == null || voiceSticky) return@pointerInput
+                // 语音常驻态（轻触结束语音）不响应滑动。仅在已触发后消费事件，不干扰横向光标手势。
+                if ((onSwipeUp == null && onSwipeDown == null) || voiceSticky) return@pointerInput
                 var totalY = 0f
                 var triggered = false
                 val thresholdPx = 50.dp.toPx()
@@ -1239,6 +1249,10 @@ private fun T9SpaceKey(
                         if (!triggered && totalY < -thresholdPx) {
                             triggered = true
                             currentOnSwipeUp?.invoke()
+                        }
+                        if (!triggered && totalY > thresholdPx) {
+                            triggered = true
+                            currentOnSwipeDown?.invoke()
                         }
                         if (triggered) change.consume()
                     },
@@ -1298,7 +1312,7 @@ private fun T9SpaceKey(
                         .padding(start = 6.dp, bottom = 2.dp)
                 )
             }
-            // 上滑手势键面角标（如 "0"）：与数字键上滑数字提示（swipeUpKeyLabel）同位同样式
+            // 上滑手势键面角标（如 "0"）：画在右上角，与下滑数字提示（键底）区分
             if (swipeUpBadge != null) {
                 Text(
                     text = swipeUpBadge,
@@ -1310,6 +1324,20 @@ private fun T9SpaceKey(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 4.dp, end = 4.dp)
+                )
+            }
+            // 下滑手势键面角标：与按键组件一致画在键底（上=右上角、下=底部）
+            if (swipeDownBadge != null) {
+                Text(
+                    text = swipeDownBadge,
+                    color = textColor.copy(alpha = 0.6f),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    lineHeight = 1.sp,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(bottom = 4.dp, end = 4.dp)
                 )
             }
         }

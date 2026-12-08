@@ -377,7 +377,7 @@ class KeyboardMergedLayoutTest {
     }
 
     @Test
-    fun `三个布局每个字母键都有 swipe_up`() {
+    fun `三个布局每个字母键都有 swipe_down 附字`() {
         for (section in listOf("qwerty_14", "qwerty_17", "qwerty_18")) {
             val yaml = ximeYamlText()
             val rows = KeysConfigHelper.parseKeyboardLayoutYamlText(yaml, section)
@@ -385,10 +385,10 @@ class KeyboardMergedLayoutTest {
             val gestures = KeysConfigHelper.parseKeyboardYamlSection(yaml, section)
                 ?: error("xime.yaml 缺少 $section keys")
             for (key in mergeIds(rows)) {
-                val swipeUp = gestures[key.lowercase()]?.swipeUp
+                val swipeDown = gestures[key.lowercase()]?.swipeDown
                 assertTrue(
-                    "$section 的按键 $key 缺少 swipe_up 配置",
-                    swipeUp != null && (swipeUp.label.isNotEmpty() || swipeUp.value.isNotEmpty()),
+                    "$section 的按键 $key 缺少 swipe_down 配置",
+                    swipeDown != null && (swipeDown.label.isNotEmpty() || swipeDown.value.isNotEmpty()),
                 )
             }
         }

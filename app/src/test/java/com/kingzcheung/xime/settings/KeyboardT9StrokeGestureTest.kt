@@ -180,24 +180,24 @@ class KeyboardT9StrokeGestureTest {
     }
 
     @Test
-    fun `内置 t9 keys 上滑 1-9 均为 commit 键面数字`() {
+    fun `内置 t9 keys 下滑 1-9 均为 commit 键面数字`() {
         val keys = loadAssetSection("t9")
         for (d in '1'..'9') {
             val id = d.toString()
-            val swipe = keys[id]?.swipeUp ?: error("t9.keys 缺少 $id 的上滑绑定")
+            val swipe = keys[id]?.swipeDown ?: error("t9.keys 缺少 $id 的下滑绑定")
             assertEquals(GestureAction.COMMIT, swipe.action)
             assertEquals(id, swipe.value)
             // 内置默认对象格式不写 display → KEY：仅键面提示，无滑动气泡
-            assertEquals("t9.keys $id 上滑 display", DisplayMode.KEY, swipe.display)
+            assertEquals("t9.keys $id 下滑 display", DisplayMode.KEY, swipe.display)
         }
     }
 
     @Test
-    fun `内置 t9 keys 默认不绑定下滑动作`() {
+    fun `内置 t9 keys 默认不绑定上滑动作`() {
         val keys = loadAssetSection("t9")
-        // 内置默认仅上滑输数字；下滑全部留空，由用户在 xime.custom.yaml 按键级配置
+        // 内置默认仅下滑输数字；上滑全部留空，由用户在 xime.custom.yaml 按键级配置
         for (d in '1'..'9') {
-            assertNull("t9.keys $d 下滑应留空供自定义", keys[d.toString()]?.swipeDown)
+            assertNull("t9.keys $d 上滑应留空供自定义", keys[d.toString()]?.swipeUp)
         }
     }
 
@@ -212,18 +212,18 @@ class KeyboardT9StrokeGestureTest {
     }
 
     @Test
-    fun `内置 stroke keys 上滑覆盖全部笔画与扩展键`() {
+    fun `内置 stroke keys 下滑覆盖全部笔画与扩展键`() {
         val keys = loadAssetSection("stroke")
         val expected = mapOf(
             "一" to "1", "丨" to "2", "丿" to "3", "丶" to "4", "乛" to "5",
             "*" to "6", "分词" to "7", "，" to "8", "英" to "9",
         )
         expected.forEach { (id, digit) ->
-            val swipe = keys[id]?.swipeUp ?: error("stroke.keys 缺少 $id 的上滑绑定")
+            val swipe = keys[id]?.swipeDown ?: error("stroke.keys 缺少 $id 的下滑绑定")
             assertEquals(GestureAction.COMMIT, swipe.action)
             assertEquals(digit, swipe.value)
             // 内置默认显式 display: "key"：仅键面提示，无滑动气泡
-            assertEquals("stroke.keys $id 上滑 display", DisplayMode.KEY, swipe.display)
+            assertEquals("stroke.keys $id 下滑 display", DisplayMode.KEY, swipe.display)
         }
     }
 
