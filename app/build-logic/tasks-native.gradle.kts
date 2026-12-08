@@ -1,5 +1,3 @@
-import java.nio.file.Files
-import java.nio.file.Paths
 import java.text.SimpleDateFormat
 import java.util.Date
 import org.gradle.api.tasks.PathSensitivity
@@ -405,28 +403,24 @@ val downloadRimeScheme by tasks.registering {
 }
 
 // ── librime native 构建输入保障（修"改了 C++ 代码 Run 不重编"）──
-// 1) librime-t9 权威源码在顶层 jni/librime-t9；构建期把它符号链接为
-//    plugins/librime-t9（物理单份），既让 librime 插件构建能找到它，
-//    又避免拷贝副本被改错/被静默覆盖。Rime.cmake 在 configure 时也会
-//    幂等创建该链接，这里额外保障（如链接被误删时）。
+// 1) librime-t9 权威源码在顶层 jni/librime-t9；构建期由 Rime.cmake 把它接成
+//    plugins/librime-t9（Windows 上是目录联接 junction），物理单份，既让
+//    librime 插件构建能找到它，又避免拷贝副本被改错/被静默覆盖。
+//    链接的创建/重建只由 Rime.cmake 负责，这里不做任何文件操作。
 val syncT9Plugin by tasks.registering {
     val authoritative = file("src/main/jni/librime-t9")
     val mirror = file("src/main/jni/librime/plugins/librime-t9")
-    val expectedTarget = Paths.get("../../librime-t9")
     inputs.dir(authoritative)
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .optional(true)
     doLast {
-        val link = mirror.toPath()
-        if (Files.isSymbolicLink(link) && Files.readSymbolicLink(link) == expectedTarget) {
-            return@doLast
+        // 链接的创建/重建统一由 Rime.cmake 负责（Windows 上建目录联接 junction）。
+        // 这里只做健康检查，绝不删除任何东西：
+        // junction 在 Java 里 Files.isSymbolicLink() 返回 false，旧逻辑会把它
+        // 当普通目录 deleteRecursively()，顺着链接把权威源码目录整个删掉。
+        if (!File(mirror, "CMakeLists.txt").isFile) {
+            logger.warn("librime-t9 链接缺失或无效（$mirror），CMake configure 阶段会重建")
         }
-        if (Files.isSymbolicLink(link)) {
-            Files.delete(link)
-        } else if (mirror.exists()) {
-            mirror.deleteRecursively()
-        }
-        Files.createSymbolicLink(link, expectedTarget)
     }
 }
 

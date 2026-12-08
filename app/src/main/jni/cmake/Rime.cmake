@@ -49,27 +49,53 @@ foreach(plugin ${RIME_PLUGINS})
        DESTINATION "${CMAKE_SOURCE_DIR}/librime/plugins/${plugin}")
 endforeach()
 
-# librime-t9 源码在顶层 jni/librime-t9，这里用符号链接（而非拷贝）接入
-# librime 插件构建，物理上只保留一份：既避免 IDE 双份索引改错文件，也
+# librime-t9 / librime-correction 源码在顶层 jni/<name>，这里用目录链接（而非拷贝）
+# 接入 librime 插件构建，物理上只保留一份：既避免 IDE 双份索引改错文件，也
 # 从根本上消除“改副本被构建静默覆盖”的隐患。幂等：已存在则先删再建。
-set(T9_PLUGIN_LINK "${CMAKE_SOURCE_DIR}/librime/plugins/librime-t9")
-if(IS_SYMLINK "${T9_PLUGIN_LINK}")
-  file(REMOVE "${T9_PLUGIN_LINK}")
-elseif(EXISTS "${T9_PLUGIN_LINK}")
-  file(REMOVE_RECURSE "${T9_PLUGIN_LINK}")
-endif()
-file(CREATE_LINK "../../librime-t9"
-     "${T9_PLUGIN_LINK}" SYMBOLIC)
+#
+# Windows 上不能用 file(CREATE_LINK ... SYMBOLIC)：它建成的是文件型 reparse point，
+# plugins/CMakeLists.txt 的 file(GLOB)+IS_DIRECTORY 不会把它认成目录，插件被静默跳过
+# （表现为 rime_jni 链接期 rime_require_module_t9 等符号未定义）。目录联接（junction）
+# 才是真正的目录。
+# 注意用 CMAKE_HOST_WIN32 而非 WIN32：交叉编译 Android 时 CMAKE_SYSTEM_NAME=Android，
+# WIN32 反映的是目标系统，恒为假。
+function(xime_attach_plugin plugin_name)
+  set(link_path "${CMAKE_SOURCE_DIR}/librime/plugins/${plugin_name}")
+  if(CMAKE_HOST_WIN32)
+    # cmd 的内建命令不认正斜杠路径，统一转成原生分隔符
+    file(TO_NATIVE_PATH "${link_path}" link_path_native)
+    file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/${plugin_name}" plugin_target_native)
+    # IS_SYMLINK 也判一遍：断裂的符号链接 EXISTS 为假，但同样占着路径
+    if(EXISTS "${link_path}" OR IS_SYMLINK "${link_path}")
+      # rmdir 对 junction / 目录符号链接只删链接本身；对非空真实目录会失败——绝不做递归删除。
+      # 旧版 CMake 建的符号链接是文件型，rmdir 删不掉，回退用 del（对目录同样失败）。
+      execute_process(COMMAND cmd /c rmdir "${link_path_native}"
+                      RESULT_VARIABLE rm_result OUTPUT_QUIET ERROR_QUIET)
+      if(NOT rm_result EQUAL 0)
+        execute_process(COMMAND cmd /c del "${link_path_native}"
+                        RESULT_VARIABLE del_result OUTPUT_QUIET ERROR_QUIET)
+        if(NOT del_result EQUAL 0)
+          message(FATAL_ERROR "无法移除 ${link_path}：疑似非空真实目录，拒绝递归删除")
+        endif()
+      endif()
+    endif()
+    execute_process(COMMAND cmd /c mklink /J "${link_path_native}" "${plugin_target_native}"
+                    RESULT_VARIABLE mk_result OUTPUT_QUIET ERROR_QUIET)
+    if(NOT mk_result EQUAL 0)
+      message(FATAL_ERROR "创建目录联接失败：${link_path} -> ${CMAKE_SOURCE_DIR}/${plugin_name}")
+    endif()
+  else()
+    if(IS_SYMLINK "${link_path}")
+      file(REMOVE "${link_path}")
+    elseif(EXISTS "${link_path}")
+      file(REMOVE_RECURSE "${link_path}")
+    endif()
+    file(CREATE_LINK "../../${plugin_name}" "${link_path}" SYMBOLIC)
+  endif()
+endfunction()
 
-# librime-correction 同样用符号链接接入（原理同上）
-set(CORRECTION_PLUGIN_LINK "${CMAKE_SOURCE_DIR}/librime/plugins/librime-correction")
-if(IS_SYMLINK "${CORRECTION_PLUGIN_LINK}")
-  file(REMOVE "${CORRECTION_PLUGIN_LINK}")
-elseif(EXISTS "${CORRECTION_PLUGIN_LINK}")
-  file(REMOVE_RECURSE "${CORRECTION_PLUGIN_LINK}")
-endif()
-file(CREATE_LINK "../../librime-correction"
-     "${CORRECTION_PLUGIN_LINK}" SYMBOLIC)
+xime_attach_plugin(librime-t9)
+xime_attach_plugin(librime-correction)
 
 # librime-lua 需要特殊命名 lua
 file(COPY "${CMAKE_SOURCE_DIR}/librime-lua/"
