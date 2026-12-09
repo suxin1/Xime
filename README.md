@@ -59,6 +59,27 @@ An Android input method built on the [Rime](https://rime.im/) engine, designed f
   </tr>
 </table>
 
+## Differences from Upstream
+
+This repository is a personal fork of [ximeiorg/Xime](https://github.com/ximeiorg/Xime). Upstream is merged periodically, and a small set of local changes is kept on top:
+
+| Change | Detail |
+| --- | --- |
+| Remember last schema | The schema in use when the keyboard was last dismissed (e.g. English T9, Wubi QWERTY) is restored on the next launch instead of falling back to the default |
+| Remember CJK/ASCII mode | The Chinese/English mode survives app restarts; password fields and ASCII-first schemas still take precedence |
+| Hints moved to swipe-down | Digit/symbol hints on all built-in layouts (QWERTY, T9, stroke) are committed by swiping down; Wubi radicals moved to swipe-up |
+| No hint/label overlap | On QWERTY the swipe-down hint is drawn in the top-right corner, so it no longer collides with descender letters such as g, y, p, q |
+| System bar collapses the keyboard | The bottom-left arrow is replaced by hooking the system IME navigation bar, so tapping it hides the keyboard (QWERTY, T9 and numpad) |
+| Windows build fixes | Submodule linking and plugin sync no longer delete source files on Windows, so the project builds locally on Windows |
+
+> Releases published here are signed with a local debug certificate, which differs from the official upstream signature. The two cannot be installed over each other — uninstall before switching. Please report upstream bugs and feature requests to the upstream repository.
+
+### Automated releases (this fork only)
+
+Push a `fork-v*` tag (e.g. `fork-v3.6.1`), or run the **Fork Release** workflow manually — it builds every ABI and publishes a GitHub Release.
+
+Signing: when the repository defines the `SIGNING_KEY` / `KEY_STORE_PASSWORD` / `ALIAS` / `KEY_PASSWORD` secrets, that fixed certificate is used; otherwise a throwaway debug certificate is generated for each run, so the APK cannot be installed over a build signed with a different key.
+
 ## Features
 
 - **Multiple Input Schemas** - Built-in Wubi 86/98, Pinyin, and mixed schemas; supports custom schemas (Shuangpin, Stroke, etc.) via the schema marketplace or wireless import
