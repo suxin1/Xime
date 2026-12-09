@@ -125,37 +125,37 @@ keyboard:
         - [shift, z, x, c, v, b, n, m, delete]
         - [mode_change, comma, space, earth, enter]
     keys:
-      # ── 第一行：上滑 1-0（键面顶部提示）──
-      q: { tap: "q", swipe_up: "1", long_press: { display: "bubble", values: ["q", "Q"] } }
-      w: { tap: "w", swipe_up: "2", long_press: { display: "bubble", values: ["w", "W"] } }
-      e: { tap: "e", swipe_up: "3", long_press: { display: "bubble", values: ["e", "E"] } }
-      r: { tap: "r", swipe_up: "4", long_press: { display: "bubble", values: ["r", "R"] } }
-      t: { tap: "t", swipe_up: "5", long_press: { display: "bubble", values: ["t", "T"] } }
-      y: { tap: "y", swipe_up: "6", long_press: { display: "bubble", values: ["y", "Y"] } }
-      u: { tap: "u", swipe_up: "7", long_press: { display: "bubble", values: ["u", "U"] } }
-      i: { tap: "i", swipe_up: "8", long_press: { display: "bubble", values: ["i", "I"] } }
-      o: { tap: "o", swipe_up: "9", long_press: { display: "bubble", values: ["o", "O"] } }
-      p: { tap: "p", swipe_up: "0", long_press: { display: "bubble", values: ["p", "P"] } }
+      # ── 第一行：下滑 1-0（键面角标）──
+      q: { tap: "q", swipe_down: "1", long_press: { display: "bubble", values: ["q", "Q"] } }
+      w: { tap: "w", swipe_down: "2", long_press: { display: "bubble", values: ["w", "W"] } }
+      e: { tap: "e", swipe_down: "3", long_press: { display: "bubble", values: ["e", "E"] } }
+      r: { tap: "r", swipe_down: "4", long_press: { display: "bubble", values: ["r", "R"] } }
+      t: { tap: "t", swipe_down: "5", long_press: { display: "bubble", values: ["t", "T"] } }
+      y: { tap: "y", swipe_down: "6", long_press: { display: "bubble", values: ["y", "Y"] } }
+      u: { tap: "u", swipe_down: "7", long_press: { display: "bubble", values: ["u", "U"] } }
+      i: { tap: "i", swipe_down: "8", long_press: { display: "bubble", values: ["i", "I"] } }
+      o: { tap: "o", swipe_down: "9", long_press: { display: "bubble", values: ["o", "O"] } }
+      p: { tap: "p", swipe_down: "0", long_press: { display: "bubble", values: ["p", "P"] } }
 
-      # ── 第二行：上滑 - / : ; ( ) ~ “ ” ──
-      a: { tap: "a", swipe_up: "-", long_press: { display: "bubble", values: ["a", "A"] } }
-      s: { tap: "s", swipe_up: "/", long_press: { display: "bubble", values: ["s", "S"] } }
-      d: { tap: "d", swipe_up: ":", long_press: { display: "bubble", values: ["d", "D"] } }
-      f: { tap: "f", swipe_up: ";", long_press: { display: "bubble", values: ["f", "F"] } }
-      g: { tap: "g", swipe_up: "(", long_press: { display: "bubble", values: ["g", "G"] } }
-      h: { tap: "h", swipe_up: ")", long_press: { display: "bubble", values: ["h", "H"] } }
-      j: { tap: "j", swipe_up: "~", long_press: { display: "bubble", values: ["j", "J"] } }
-      k: { tap: "k", swipe_up: "“", long_press: { display: "bubble", values: ["k", "K"] } }
-      l: { tap: "l", swipe_up: "”", long_press: { display: "bubble", values: ["l", "L"] } }
+      # ── 第二行：下滑 - / : ; ( ) ~ “ ” ──
+      a: { tap: "a", swipe_down: "-", long_press: { display: "bubble", values: ["a", "A"] } }
+      s: { tap: "s", swipe_down: "/", long_press: { display: "bubble", values: ["s", "S"] } }
+      d: { tap: "d", swipe_down: ":", long_press: { display: "bubble", values: ["d", "D"] } }
+      f: { tap: "f", swipe_down: ";", long_press: { display: "bubble", values: ["f", "F"] } }
+      g: { tap: "g", swipe_down: "(", long_press: { display: "bubble", values: ["g", "G"] } }
+      h: { tap: "h", swipe_down: ")", long_press: { display: "bubble", values: ["h", "H"] } }
+      j: { tap: "j", swipe_down: "~", long_press: { display: "bubble", values: ["j", "J"] } }
+      k: { tap: "k", swipe_down: "“", long_press: { display: "bubble", values: ["k", "K"] } }
+      l: { tap: "l", swipe_down: "”", long_press: { display: "bubble", values: ["l", "L"] } }
 
-      # ── 第三行：上滑 @ . # , ? ! … ──
-      z: { tap: "z", swipe_up: "@", long_press: { display: "bubble", values: ["z", "Z"] } }
-      x: { tap: "x", swipe_up: ".", long_press: { display: "bubble", values: ["x", "X"] } }
-      c: { tap: "c", swipe_up: "#", long_press: { display: "bubble", values: ["c", "C"] } }
-      v: { tap: "v", swipe_up: ",", long_press: { display: "bubble", values: ["v", "V"] } }
-      b: { tap: "b", swipe_up: "?", long_press: { display: "bubble", values: ["b", "B"] } }
-      n: { tap: "n", swipe_up: "!", long_press: { display: "bubble", values: ["n", "N"] } }
-      m: { tap: "m", swipe_up: "…", long_press: { display: "bubble", values: ["m", "M"] } }
+      # ── 第三行：下滑 @ . # , ? ! … ──
+      z: { tap: "z", swipe_down: "@", long_press: { display: "bubble", values: ["z", "Z"] } }
+      x: { tap: "x", swipe_down: ".", long_press: { display: "bubble", values: ["x", "X"] } }
+      c: { tap: "c", swipe_down: "#", long_press: { display: "bubble", values: ["c", "C"] } }
+      v: { tap: "v", swipe_down: ",", long_press: { display: "bubble", values: ["v", "V"] } }
+      b: { tap: "b", swipe_down: "?", long_press: { display: "bubble", values: ["b", "B"] } }
+      n: { tap: "n", swipe_down: "!", long_press: { display: "bubble", values: ["n", "N"] } }
+      m: { tap: "m", swipe_down: "…", long_press: { display: "bubble", values: ["m", "M"] } }
 
       # ── 功能键 ──
       # 底行按微信键面实测比例（以字母键为 1）：
@@ -175,11 +175,11 @@ keyboard:
             - { label: "数字", action: command, value: mode_change_number }
             - { label: "常用符号", action: command, value: mode_change_common_symbol }
 
-      # 逗号：键面“，”，上滑“。”
+      # 逗号：键面“，”，下滑“。”
       comma:
         width: 1.0
         tap: { label: "，", value: "," }
-        swipe_up: { label: "。", value: "." }
+        swipe_down: { label: "。", value: "." }
         long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }
 
       # 空格：宽 3.73；点按空格、长按语音等行为沿用内置
@@ -210,32 +210,32 @@ keyboard:
         - [shift, z, x, c, v, b, n, m, delete]
         - [mode_change, comma, space, earth, enter]
     keys:
-      q: { tap: "q", swipe_up: "1", long_press: { display: "bubble", values: ["q", "Q"] } }
-      w: { tap: "w", swipe_up: "2", long_press: { display: "bubble", values: ["w", "W"] } }
-      e: { tap: "e", swipe_up: "3", long_press: { display: "bubble", values: ["e", "E"] } }
-      r: { tap: "r", swipe_up: "4", long_press: { display: "bubble", values: ["r", "R"] } }
-      t: { tap: "t", swipe_up: "5", long_press: { display: "bubble", values: ["t", "T"] } }
-      y: { tap: "y", swipe_up: "6", long_press: { display: "bubble", values: ["y", "Y"] } }
-      u: { tap: "u", swipe_up: "7", long_press: { display: "bubble", values: ["u", "U"] } }
-      i: { tap: "i", swipe_up: "8", long_press: { display: "bubble", values: ["i", "I"] } }
-      o: { tap: "o", swipe_up: "9", long_press: { display: "bubble", values: ["o", "O"] } }
-      p: { tap: "p", swipe_up: "0", long_press: { display: "bubble", values: ["p", "P"] } }
-      a: { tap: "a", swipe_up: "-", long_press: { display: "bubble", values: ["a", "A"] } }
-      s: { tap: "s", swipe_up: "/", long_press: { display: "bubble", values: ["s", "S"] } }
-      d: { tap: "d", swipe_up: ":", long_press: { display: "bubble", values: ["d", "D"] } }
-      f: { tap: "f", swipe_up: ";", long_press: { display: "bubble", values: ["f", "F"] } }
-      g: { tap: "g", swipe_up: "(", long_press: { display: "bubble", values: ["g", "G"] } }
-      h: { tap: "h", swipe_up: ")", long_press: { display: "bubble", values: ["h", "H"] } }
-      j: { tap: "j", swipe_up: "~", long_press: { display: "bubble", values: ["j", "J"] } }
-      k: { tap: "k", swipe_up: "“", long_press: { display: "bubble", values: ["k", "K"] } }
-      l: { tap: "l", swipe_up: "”", long_press: { display: "bubble", values: ["l", "L"] } }
-      z: { tap: "z", swipe_up: "@", long_press: { display: "bubble", values: ["z", "Z"] } }
-      x: { tap: "x", swipe_up: ".", long_press: { display: "bubble", values: ["x", "X"] } }
-      c: { tap: "c", swipe_up: "#", long_press: { display: "bubble", values: ["c", "C"] } }
-      v: { tap: "v", swipe_up: ",", long_press: { display: "bubble", values: ["v", "V"] } }
-      b: { tap: "b", swipe_up: "?", long_press: { display: "bubble", values: ["b", "B"] } }
-      n: { tap: "n", swipe_up: "!", long_press: { display: "bubble", values: ["n", "N"] } }
-      m: { tap: "m", swipe_up: "…", long_press: { display: "bubble", values: ["m", "M"] } }
+      q: { tap: "q", swipe_down: "1", long_press: { display: "bubble", values: ["q", "Q"] } }
+      w: { tap: "w", swipe_down: "2", long_press: { display: "bubble", values: ["w", "W"] } }
+      e: { tap: "e", swipe_down: "3", long_press: { display: "bubble", values: ["e", "E"] } }
+      r: { tap: "r", swipe_down: "4", long_press: { display: "bubble", values: ["r", "R"] } }
+      t: { tap: "t", swipe_down: "5", long_press: { display: "bubble", values: ["t", "T"] } }
+      y: { tap: "y", swipe_down: "6", long_press: { display: "bubble", values: ["y", "Y"] } }
+      u: { tap: "u", swipe_down: "7", long_press: { display: "bubble", values: ["u", "U"] } }
+      i: { tap: "i", swipe_down: "8", long_press: { display: "bubble", values: ["i", "I"] } }
+      o: { tap: "o", swipe_down: "9", long_press: { display: "bubble", values: ["o", "O"] } }
+      p: { tap: "p", swipe_down: "0", long_press: { display: "bubble", values: ["p", "P"] } }
+      a: { tap: "a", swipe_down: "-", long_press: { display: "bubble", values: ["a", "A"] } }
+      s: { tap: "s", swipe_down: "/", long_press: { display: "bubble", values: ["s", "S"] } }
+      d: { tap: "d", swipe_down: ":", long_press: { display: "bubble", values: ["d", "D"] } }
+      f: { tap: "f", swipe_down: ";", long_press: { display: "bubble", values: ["f", "F"] } }
+      g: { tap: "g", swipe_down: "(", long_press: { display: "bubble", values: ["g", "G"] } }
+      h: { tap: "h", swipe_down: ")", long_press: { display: "bubble", values: ["h", "H"] } }
+      j: { tap: "j", swipe_down: "~", long_press: { display: "bubble", values: ["j", "J"] } }
+      k: { tap: "k", swipe_down: "“", long_press: { display: "bubble", values: ["k", "K"] } }
+      l: { tap: "l", swipe_down: "”", long_press: { display: "bubble", values: ["l", "L"] } }
+      z: { tap: "z", swipe_down: "@", long_press: { display: "bubble", values: ["z", "Z"] } }
+      x: { tap: "x", swipe_down: ".", long_press: { display: "bubble", values: ["x", "X"] } }
+      c: { tap: "c", swipe_down: "#", long_press: { display: "bubble", values: ["c", "C"] } }
+      v: { tap: "v", swipe_down: ",", long_press: { display: "bubble", values: ["v", "V"] } }
+      b: { tap: "b", swipe_down: "?", long_press: { display: "bubble", values: ["b", "B"] } }
+      n: { tap: "n", swipe_down: "!", long_press: { display: "bubble", values: ["n", "N"] } }
+      m: { tap: "m", swipe_down: "…", long_press: { display: "bubble", values: ["m", "M"] } }
       shift: { width: 1.45 }
       delete: { width: 1.45 }
       mode_change:
@@ -249,7 +249,7 @@ keyboard:
       comma:
         width: 1.0
         tap: { label: ",", value: "," }
-        swipe_up: { label: ".", value: "." }
+        swipe_down: { label: ".", value: "." }
         long_press: { display: "bubble", values: [{ action: commit, value: "," }, { action: commit, value: "." }] }
       space: { width: 3.73 }
       earth:
