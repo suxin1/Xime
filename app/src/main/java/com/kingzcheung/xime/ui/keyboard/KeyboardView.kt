@@ -1032,8 +1032,16 @@ fun KeyboardView(
                                         KeyboardLayoutAction.SwitchToNumber, state.isAsciiMode
                                     ))
                                 }
-                                "symbol" -> viewModel.showOverlay(OverlayRoute.Symbol)
                                 "emoji" -> viewModel.showOverlay(OverlayRoute.Emoji)
+                                // 九键「符号」键与自定义 @# 类入口：都切到常用符号页（内嵌面板，
+                                // 与微信一致：符号键直接给常用符号，页内再按符号键才是完整符号面板）。
+                                // 页内 abc 经 returnToMain 回到本方案，不会落到 26 键。
+                                "symbol", "mode_change_common_symbol" -> {
+                                    callbacks.onCommitCandidateBeforeModeChange?.invoke()
+                                    viewModel.setKeyboardState(keyboardState.transition(
+                                        KeyboardLayoutAction.SwitchToCommonSymbol, state.isAsciiMode
+                                    ))
+                                }
                                 "ime_switch" -> {
                                     callbacks.onT9SwitchAway?.invoke()
                                     callbacks.onKeyPress(key, false)

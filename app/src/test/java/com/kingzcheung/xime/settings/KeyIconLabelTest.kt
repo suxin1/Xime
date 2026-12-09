@@ -1,8 +1,11 @@
 package com.kingzcheung.xime.settings
 
 import com.kingzcheung.xime.keyboard.GestureAction
+import com.kingzcheung.xime.ui.keyboard.t9DigitTapRebinds
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
+import java.io.File
 
 /**
  * `@` 前缀只在图标名登记表内才表示图标。
@@ -72,5 +75,22 @@ class KeyIconLabelTest {
         )
         assertEquals("@", keys["x"]?.swipeDown?.label)
         assertEquals("", keys["x"]?.swipeDown?.icon)
+    }
+
+    /** 微信预设的 1 键：键面显示「分词」，点按保持内置分词/数字 1（只改 label 不算改绑）。 */
+    @Test
+    fun `微信预设的 1 键显示分词且不改绑点按`() {
+        val builtIn = File("src/main/assets/xime.yaml")
+        val preset = File("src/main/assets/layout_presets/wetype.yaml")
+        if (!builtIn.exists() || !preset.exists()) return // 非 app 模块工作目录时跳过
+        val base = KeysConfigHelper.parseKeyboardYamlSection(builtIn.readText(), "t9")!!
+        val override = KeysConfigHelper.parseKeyboardYamlSection(preset.readText(), "t9")!!
+        val merged = mergeGestureMaps(base, override)["1"]!!
+        assertEquals("分词", merged.tap?.label)
+        assertEquals("", merged.tap?.icon)
+        assertFalse(t9DigitTapRebinds(merged.tap))
+        // 下滑仍是直接上屏数字 1
+        assertEquals(GestureAction.COMMIT, merged.swipeDown?.action)
+        assertEquals("1", merged.swipeDown?.value)
     }
 }

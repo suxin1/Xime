@@ -1035,6 +1035,8 @@ keyboard:
     #      earth(中英切换) / delete(退格) / clear(重输) / enter(回车)。
     #      组件与行为内置，位置可任意安排；键在行/列中的相对宽度用 keys.<id>.width 覆盖
     #      （默认：candidates 3、space 1.8、enter 2，其余 1）。
+    #      九键的 symbol 键点按进「常用符号」页（内嵌面板，页内再按符号键才是完整符号面板）；
+    #      想让它直接弹完整符号面板，可在该键绑 action: command, value: symbol。
     #   3. 其他任意 id：自定义键，行为在 keys.<id> 定义（tap.label 为键面文字，
     #      缺省键面显示键名、点按提交键名本身；手势同全键盘写法）。
     layout:

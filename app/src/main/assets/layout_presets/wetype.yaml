@@ -30,8 +30,10 @@
 #   4. 九键左栏候选面板、数字面板左键柱由 Xime 用普通键底色绘制，
 #      无法像微信那样整块灰蓝；九键“重输”固定为刷新图标 + 小字。
 #   5. 平板会自动套用 Xime 内置的 qwerty_tablet 等分段，本文件只覆盖手机布局。
-#   6. 九键“1”键按微信显示 @# 并改为打开常用符号面板（不再输入数字 1）；
-#      想恢复“分词”行为，删掉 keys."1".tap 即可。
+#   6. 九键“1”键显示“分词”（与内置默认一致），点按走内置分词/数字 1 行为；
+#      符号入口改由左栏底部“符”键承担——点按直接进常用符号页（内嵌面板，可返回）。
+#      想恢复微信那种 @# 入口，把 keys."1".tap 写成
+#      { label: "@#", action: command, value: mode_change_common_symbol } 即可。
 #   7. 选中候选底用 candidate_selected_bg_color / _dark 指定（形如 0xAARRGGBB）：
 #      本主题为 0x4DFFFFFF（白色，alpha 0x4D ≈ 30% 不透明，即 70% 透明）；
 #      未配置时 Xime 会回退到“primary_color 20% 透明”。
@@ -240,7 +242,9 @@ keyboard:
       delete: { width: 1.45 }
       mode_change:
         width: 2.0
-        tap: { label: "123", action: command, value: mode_change_number, bubble: false }
+        # 英文态左下角与九键「符号」键对齐：点按进常用符号页（页内 123 可再进数字面板，
+        # 空格右侧也有符号入口），长按仍可在「数字 / 常用符号」间切换。
+        tap: { label: "符号", action: command, value: mode_change_common_symbol, bubble: false }
         long_press:
           display: bubble
           values:
@@ -287,9 +291,12 @@ keyboard:
     side_symbols: ["，", "。", "？", "！"]
 
     keys:
-      # 键面显示 @#（右上角仍显示小数字 1），点按打开常用符号面板（微信行为）
+      # 键面「分词」（右上角仍是小数字 1），点按保持九键内置的分词/数字 1 行为；
+      # 符号入口由左栏底部的「符」键承担（点按直接进常用符号页，见 KeyboardView 九键分支）。
+      # 键级覆盖是整体替换，下滑必须一并写上，否则 1 键只剩点击、不能下滑上屏 1。
       "1":
-        tap: { label: "@#", action: command, value: mode_change_common_symbol, bubble: false }
+        tap: { label: "分词", bubble: false }
+        swipe_down: { action: commit, value: "1", display: "key", bubble: false }
 
       # 底行比例：123 窄、空格宽、地球键窄（微信观感）
       number: { width: 0.75 }
