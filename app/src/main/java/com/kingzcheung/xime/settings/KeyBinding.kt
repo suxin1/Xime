@@ -107,6 +107,21 @@ internal fun mergeKeyBinding(base: KeyBinding?, override: KeyBinding): KeyBindin
     )
 }
 
+/**
+ * 九键数字键下滑动作兜底。
+ *
+ * 数字键下滑的语义固定为「直接上屏键面数字」，内置 `keyboard.t9.keys` 为每个数字键都写了
+ * `swipe_down`。但 custom 覆盖是「键级整体替换」：只写 `tap`（如微信预设把 1 键改成符号入口）
+ * 时会把内置 `swipe_down` 一并丢掉，表现为该键只能点、不能滑。
+ *
+ * 这里在配置缺失时按内置语义兜底；显式写了 `action: none` 或其他动作的键保持原样。
+ */
+internal fun t9DigitSwipeDown(id: String, binding: KeyBinding?): KeyAction? {
+    if (id.length != 1 || id[0] !in '0'..'9') return binding?.swipeDown
+    return binding?.swipeDown
+        ?: KeyAction(action = GestureAction.COMMIT, value = id, bubble = false)
+}
+
 /** 键级合并两组手势配置：custom 覆盖 default，外观-only 覆盖保留默认手势。 */
 internal fun mergeGestureMaps(
     base: Map<String, KeyBinding>,

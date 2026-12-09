@@ -47,6 +47,7 @@ import com.kingzcheung.xime.keyboard.GestureAction
 import com.kingzcheung.xime.settings.DisplayMode
 import com.kingzcheung.xime.settings.KeysConfigHelper
 import com.kingzcheung.xime.settings.swipeHandlerFor
+import com.kingzcheung.xime.settings.t9DigitSwipeDown
 import com.kingzcheung.xime.ui.isTablet
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -401,40 +402,49 @@ private fun T9KeyboardContent(
         { text -> callbacks.onCommitText?.invoke(text) ?: onKeyPress(text) }
 
     fun swipesFor(id: String): T9KeySwipes {
-        val gesture = KeysConfigHelper.getT9KeyGesture(id) ?: return T9KeySwipes()
-        val upHint = gesture.swipeUp?.let { it.label.ifEmpty { it.value } }
-        val downHint = gesture.swipeDown?.let { it.label.ifEmpty { it.value } }
-        val leftHint = gesture.swipeLeft?.let { it.label.ifEmpty { it.value } }
-        val rightHint = gesture.swipeRight?.let { it.label.ifEmpty { it.value } }
+        val gesture = KeysConfigHelper.getT9KeyGesture(id)
+        // 数字键下滑语义固定为「上屏键面数字」，配置缺失时按内置语义兜底
+        // （custom 只写 tap 的键级覆盖会丢掉内置 swipe_down）。
+        val downAction = t9DigitSwipeDown(id, gesture)
+        val upAction = gesture?.swipeUp
+        val leftAction = gesture?.swipeLeft
+        val rightAction = gesture?.swipeRight
+        if (upAction == null && downAction == null && leftAction == null && rightAction == null) {
+            return T9KeySwipes()
+        }
+        val upHint = upAction?.let { it.label.ifEmpty { it.value } }
+        val downHint = downAction?.let { it.label.ifEmpty { it.value } }
+        val leftHint = leftAction?.let { it.label.ifEmpty { it.value } }
+        val rightHint = rightAction?.let { it.label.ifEmpty { it.value } }
         // display 只管静态键面提示位置（bubble 不画键面，用空串压制回退）；
         // 运行时气泡由 bubble 独立控制。手势回调与二者无关。
         val swipeUpKeyLabel = when {
             !hintsActive -> null
-            gesture.swipeUp?.display == DisplayMode.BUBBLE -> ""
+            upAction?.display == DisplayMode.BUBBLE -> ""
             else -> upHint
         }
         val swipeDownKeyLabel = when {
             !hintsActive -> null
-            gesture.swipeDown?.display == DisplayMode.BUBBLE -> ""
+            downAction?.display == DisplayMode.BUBBLE -> ""
             else -> downHint
         }
         val swipeLeftKeyLabel = when {
             !hintsActive -> null
-            gesture.swipeLeft?.display == DisplayMode.BUBBLE -> ""
+            leftAction?.display == DisplayMode.BUBBLE -> ""
             else -> leftHint
         }
         val swipeRightKeyLabel = when {
             !hintsActive -> null
-            gesture.swipeRight?.display == DisplayMode.BUBBLE -> ""
+            rightAction?.display == DisplayMode.BUBBLE -> ""
             else -> rightHint
         }
         return T9KeySwipes(
-            onSwipeUp = swipeHandlerFor(gesture.swipeUp, commitDirect, onGestureAction),
-            onSwipeDown = swipeHandlerFor(gesture.swipeDown, commitDirect, onGestureAction),
-            onSwipeLeft = swipeHandlerFor(gesture.swipeLeft, commitDirect, onGestureAction),
-            onSwipeRight = swipeHandlerFor(gesture.swipeRight, commitDirect, onGestureAction),
-            swipeUpText = if (hintsActive && (gesture.swipeUp?.bubble ?: true)) upHint else null,
-            swipeDownText = if (hintsActive && (gesture.swipeDown?.bubble ?: true)) downHint else null,
+            onSwipeUp = swipeHandlerFor(upAction, commitDirect, onGestureAction),
+            onSwipeDown = swipeHandlerFor(downAction, commitDirect, onGestureAction),
+            onSwipeLeft = swipeHandlerFor(leftAction, commitDirect, onGestureAction),
+            onSwipeRight = swipeHandlerFor(rightAction, commitDirect, onGestureAction),
+            swipeUpText = if (hintsActive && (upAction?.bubble ?: true)) upHint else null,
+            swipeDownText = if (hintsActive && (downAction?.bubble ?: true)) downHint else null,
             swipeUpKeyLabel = swipeUpKeyLabel,
             swipeDownKeyLabel = swipeDownKeyLabel,
             swipeLeftKeyLabel = swipeLeftKeyLabel,

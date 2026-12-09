@@ -183,5 +183,7 @@ class KeyboardT9ConfigTest {
         )
         // 手势内置默认不变：下滑直接输入键面数字
         assertEquals("2", bindings["2"]?.swipeDown?.value)
+        // "1" 无长按走无长按渲染分支，下滑同样必须解析出提交动作（否则该键下滑无效）
+        assertEquals("1", bindings["1"]?.swipeDown?.value)
     }
 }
