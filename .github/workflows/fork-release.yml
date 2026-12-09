@@ -1,0 +1,205 @@
+# 个人分支（fork）的自动发布流程。
+#
+# 触发方式：
+#   - 手动 Run workflow（可指定版本号、是否预发布）
+#   - 推送 fork-v* 标签，如 fork-v3.6.1
+#
+# 与上游 release.yml 的区别：
+#   - 不强制依赖上游的签名 secrets。配置了 SIGNING_KEY 等四个 secret 就用固定证书，
+#     否则用一次性临时证书签名（产物无法覆盖安装其他签名的版本）。
+#   - 只发布 APK，不构建插件 xipk 与多平台 xipm。
+name: Fork Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号（如 3.6.1；留空则读取 app/build.gradle.kts）"
+        required: false
+        default: ""
+      prerelease:
+        description: "标记为预发布"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "fork-v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "gradle"
+          cache-dependency-path: |
+            gradle/libs.versions.toml
+            **/*.gradle*
+            **/gradle-wrapper.properties
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install NDK and SDK platform
+        run: |
+          sdkmanager "ndk;29.0.14206865" "platforms;android-37.2"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/29.0.14206865" >> $GITHUB_ENV
+
+      - name: Install build tools
+        run: |
+          # ubuntu-latest 自带 cmake/ninja，仅在缺失时安装，避免 apt 镜像抖动拖垮 job
+          if ! command -v cmake >/dev/null || ! command -v ninja >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y cmake ninja-build
+          fi
+          cmake --version | head -1
+          ninja --version
+
+      - name: Verify MNN submodule
+        run: |
+          if [ ! -f app/src/main/jni/MNN/CMakeLists.txt ]; then
+            echo "::error::MNN 子模块缺失：checkout 必须带 submodules: recursive"
+            exit 1
+          fi
+
+      - name: Cache CMake build
+        uses: actions/cache@v6
+        with:
+          path: |
+            app/.cxx
+            app/src/main/jni/boost
+            app/src/main/jni/boost-*.tar.xz
+          key: cmake-${{ runner.os }}-${{ hashFiles('app/src/main/jni/CMakeLists.txt') }}
+          restore-keys: |
+            cmake-${{ runner.os }}-
+
+      # 签名：有 secrets 用固定证书，否则现场生成一次性 debug 证书。
+      # 两条路径都写成 keystore.properties，由 app/build.gradle.kts 自动给 release 签名。
+      - name: Set up signing keystore
+        id: signing
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "mode=secret" >> "$GITHUB_OUTPUT"
+            echo "使用仓库 secrets 中的固定签名证书"
+            {
+              echo "keyBase64=$SIGNING_KEY"
+              echo "storePassword=$KEY_STORE_PASSWORD"
+              echo "keyAlias=$ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > app/keystore.properties
+          else
+            echo "mode=temp" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置 SIGNING_KEY，使用一次性临时证书签名，该包无法覆盖安装其他签名的版本"
+            KS="$RUNNER_TEMP/fork-signing.jks"
+            keytool -genkeypair -v -keystore "$KS" -alias forkdebug \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass forkdebug -keypass forkdebug \
+              -dname "CN=Xime Fork,O=Xime,C=CN"
+            {
+              echo "storeFile=$KS"
+              echo "storePassword=forkdebug"
+              echo "keyAlias=forkdebug"
+              echo "keyPassword=forkdebug"
+            } > app/keystore.properties
+          fi
+
+      - name: Set up Rust (P2P JNI)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build P2P native libs
+        # 四个 ABI 的 libxime_p2p_jni.so 不入库，发布包必须现场交叉编译
+        run: bash scripts/build-p2p-android.sh
+
+      - name: Resolve version
+        id: meta
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+            if [ -z "$VERSION" ]; then
+              VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+            fi
+            TAG="fork-v$VERSION"
+          else
+            TAG="${GITHUB_REF#refs/tags/}"
+            VERSION="${TAG#fork-v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          # versionCode 用日期，保证相对昨天的包是递增的
+          echo "date=$(date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          echo "构建 $TAG（versionName=$VERSION）"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build release APKs (signed)
+        run: |
+          ./gradlew assembleRelease --no-daemon \
+            -PversionName="${{ steps.meta.outputs.version }}" \
+            -PversionCode=${{ steps.meta.outputs.date }}
+
+      - name: Verify APK signatures
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          for apk in app/build/outputs/apk/release/Xime-*.apk; do
+            "$APKSIGNER" verify --print-certs "$apk" > /dev/null
+            echo "verified: $apk"
+          done
+
+      - name: Collect APKs
+        id: apks
+        run: |
+          FILES=$(find app/build/outputs/apk/release -maxdepth 1 -name 'Xime-*.apk' | sort)
+          if [ -z "$FILES" ]; then
+            echo "::error::没有生成任何 APK"
+            exit 1
+          fi
+          {
+            echo "files<<EOF"
+            echo "$FILES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Xime ${{ steps.meta.outputs.version }} (fork)
+          prerelease: ${{ inputs.prerelease || false }}
+          fail_on_unmatched_files: true
+          files: ${{ steps.apks.outputs.files }}
+          body: |
+            Xime ${{ steps.meta.outputs.version }} 自动构建产物。
+
+            - **签名**：${{ steps.signing.outputs.mode == 'temp' && '一次性临时证书（与其他签名的包不能互相覆盖安装，重装请先卸载）' || '仓库 secrets 中配置的固定证书' }}
+            - **versionCode**：${{ steps.meta.outputs.date }}
+            - **提交**：${{ github.sha }}
+
+            本包来自个人分支，与上游官方包签名不同；功能问题请提交到上游仓库。
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
