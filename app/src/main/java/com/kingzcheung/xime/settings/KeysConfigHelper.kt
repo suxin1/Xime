@@ -384,7 +384,8 @@ private fun parseKeyAction(
 ): KeyAction {
     if (node is com.charleskorn.kaml.YamlScalar) {
         val text = node.content
-        val icon = if (text.startsWith("@")) text.removePrefix("@") else ""
+        // 只有认得的名字才当图标；否则 `@#` 这类字面符号会被连同 label 一起吞掉
+        val icon = text.removePrefix("@").takeIf { text.startsWith("@") && it in SUPPORTED_KEY_ICONS }.orEmpty()
         val cleanLabel = if (icon.isNotEmpty()) "" else text
         return KeyAction(action = defaultAction, value = text, label = cleanLabel, icon = icon)
     }
@@ -434,12 +435,18 @@ private fun parseKeyAction(
                 "composition" -> literalComposition = (v as? YamlScalar)?.content == "literal"
                 "display" -> (v as? YamlScalar)?.content?.let { display = it }
                 "bubble" -> bubble = (v as? YamlScalar)?.content?.toBooleanStrictOrNull() ?: true
-                // 图标名：`icon: mic` 与历史写法 `label: "@mic"` 等价
-                "icon" -> (v as? YamlScalar)?.content?.takeIf { it.isNotBlank() }?.let { iconName = it.removePrefix("@") }
+                // 图标名：`icon: mic` 与历史写法 `label: "@mic"` 等价（仅限登记过的图标名）
+                "icon" -> (v as? YamlScalar)?.content
+                    ?.removePrefix("@")
+                    ?.takeIf { it in SUPPORTED_KEY_ICONS }
+                    ?.let { iconName = it }
                 else -> Log.w("KeysConfigHelper", "手势配置含未知字段 \"$key\"（多为拼写错误），已忽略")
             }
         }
-        val iconFromLabel = if (label.startsWith("@")) label.removePrefix("@") else ""
+        // `label: "@mic"` 是图标写法，但只有登记过的名字才算；`label: "@#"` 保持字面显示
+        val iconFromLabel = label.removePrefix("@")
+            .takeIf { label.startsWith("@") && it in SUPPORTED_KEY_ICONS }
+            .orEmpty()
         val icon = iconName.ifEmpty { iconFromLabel }
         val cleanLabel = if (iconFromLabel.isNotEmpty()) "" else label
         val commitValue = value.ifEmpty { cleanLabel }

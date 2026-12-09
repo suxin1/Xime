@@ -56,6 +56,19 @@ internal val KEY_COLOR_TOKENS: Set<String> = setOf(
 )
 
 /**
+ * `label: "@xxx"` / `icon: "@xxx"` 认得的图标名（与 UI 层的图标绘制表一一对应）。
+ *
+ * 只有命中的名字才按图标处理：`@` 是图标前缀而不是「隐藏 label」的开关，
+ * 未登记的名字（如 `label: "@#"`）按字面文本显示，避免键面变空白。
+ */
+internal val SUPPORTED_KEY_ICONS: Set<String> = setOf(
+    "language", "globe",
+    "emoji", "mood", "emoji_emotions",
+    "mic", "voice",
+    "symbol", "symbols", "keyboard",
+)
+
+/**
  * 一个键的手势绑定表。
  *
  * @param width 布局宽度权重；null 时功能键用内置默认宽度、字母键为 1
