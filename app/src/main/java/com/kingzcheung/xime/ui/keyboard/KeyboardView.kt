@@ -1595,6 +1595,8 @@ fun KeyboardView(
                         bottomPaddingDp = state.keyboardBottomPaddingDp,
                         modifier = Modifier.fillMaxWidth().fillMaxHeight(),
                         onHapticFeedback = onHapticFeedback,
+                        // 英文输入态默认打开「英」符号分类：否则英文输入时点符号先拿到中文标点
+                        preferEnglishSymbols = state.isAsciiMode,
                     )
                     is OverlayRoute.SplitWords -> SplitWordsView(
                         text = p.route.text,

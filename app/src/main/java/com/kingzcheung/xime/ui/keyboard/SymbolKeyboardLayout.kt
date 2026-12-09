@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +55,21 @@ import com.kingzcheung.xime.data.SymbolCategory
 import com.kingzcheung.xime.data.SymbolData
 import kotlinx.coroutines.launch
 
+/** 「英」符号分类 id（见 [SymbolData.categories]），供中英态定位初始页。 */
+private const val ENGLISH_SYMBOLS_CATEGORY_ID = "englishSymbols"
+
+/** 中文标点页下标：最近使用占第一位，其后才是「中」分类。 */
+private const val CHINESE_SYMBOL_PAGE = 1
+
+/**
+ * 符号面板初始分类页：英文输入态定位「英」分类，非英文态或分类缺失时回落中文标点页。
+ */
+internal fun symbolInitialPage(categories: List<SymbolCategory>, preferEnglish: Boolean): Int {
+    if (!preferEnglish) return CHINESE_SYMBOL_PAGE
+    val index = categories.indexOfFirst { it.id == ENGLISH_SYMBOLS_CATEGORY_ID }
+    return if (index >= 0) index else CHINESE_SYMBOL_PAGE
+}
+
 @Composable
 fun SymbolKeyboardLayout(
     onSelect: (String) -> Unit,
@@ -69,6 +85,8 @@ fun SymbolKeyboardLayout(
     modifier: Modifier = Modifier,
     /** 分类 tab 切换与返回按钮的振动钩子（符号点击/删除经 onSelect 由调用方统一振动）。 */
     onHapticFeedback: (() -> Unit)? = null,
+    /** 英文输入态：默认落在「英」符号分类，避免英文输入时先上屏中文标点。 */
+    preferEnglishSymbols: Boolean = false,
 ) {
     val context = LocalContext.current
     val isTablet = isTablet()
@@ -94,10 +112,16 @@ fun SymbolKeyboardLayout(
     val scope = rememberCoroutineScope()
 
     val pagerState = rememberPagerState(
-        // 默认打开完整符号分类；最近使用仍保留在第一个 tab
-        initialPage = 1,
+        // 默认打开完整符号分类；英文输入态定位「英」分类（最近使用仍保留在第一个 tab）
+        initialPage = symbolInitialPage(displayCategories, preferEnglishSymbols),
         pageCount = { displayCategories.size }
     )
+
+    // pager 页会被 rememberSaveable 恢复成上次停留的分类，这里按当前中英态再定位一次
+    LaunchedEffect(preferEnglishSymbols) {
+        val target = symbolInitialPage(displayCategories, preferEnglishSymbols)
+        if (pagerState.currentPage != target) pagerState.scrollToPage(target)
+    }
 
     // 布局按父容器真实宽度自适应（悬浮卡片/键盘收窄/分屏的容器宽 ≠ 屏幕宽），
     // 不再读屏幕方向：宽容器（横屏全屏）用大边距与更多列，其余按竖屏形态
