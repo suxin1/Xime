@@ -2106,9 +2106,6 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                                         .offset(x = state.floatingOffsetX.dp),
                                 )
                             }
-                            // 底部左下角的「收起键盘」箭头由系统输入法导航栏
-                            // （NavigationBarFrame）绘制，点击逻辑在该条上接管
-                            // （见 onCreateInputView 末尾），此处不重复绘制。
                        }
                       }
                  }
@@ -2116,10 +2113,6 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
          }
         
         keyboardContainer.addView(composeView)
-
-        // 接管系统输入法导航栏的点击（详见 attachSystemNavBarHideClick）。
-        // post 到下一帧：NavigationBarFrame 由框架在视图挂上之后才补进 decorView。
-        window?.window?.decorView?.post { attachSystemNavBarHideClick() }
 
         applyWindowBackground()
 
@@ -3065,63 +3058,8 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
         // 每次弹出只做两次资源读取对比，取色未变时零成本。
         KeyboardThemes.refreshDynamicSchemes(this)
         clipboardSyncBridge?.pullOnce()
-        // 窗口每次显示后重新接管系统导航栏：框架可能在任意一次显示时重建该条，
-        // 只在 onCreateInputView 里挂一次不够（那时 decorView 甚至可能还没建）。
-        attachSystemNavBarHideClick()
     }
 
-    /**
-     * 接管系统输入法导航栏（NavigationBarFrame / NavigationBarView）的点击。
-     *
-     * 框架会在 IME 窗口底部叠加一条 44dp 高的条，里面画着「收起键盘」箭头。
-     * 它盖在 Compose 之上吃掉该区域触摸，但本项目 onEvaluateFullscreenMode()
-     * 返回 false（不走全屏模式），系统把条内按钮置为禁用态——表现就是
-     * 「箭头看得见、点不动」。
-     *
-     * 这里不隐藏它（外观保持系统原样），而是把整棵子树接管为点击收起：
-     * 手指落在条内任意位置（含箭头本身）都触发 hideKeyboard()，走的仍是系统
-     * requestHideSelf 隐藏链路（与候选栏收起按钮同一条）。
-     */
-    private fun attachSystemNavBarHideClick() {
-        val decor = window?.window?.decorView as? android.view.ViewGroup ?: return
-        var found = false
-        for (i in 0 until decor.childCount) {
-            val child = decor.getChildAt(i)
-            if (!child.javaClass.name.contains("NavigationBarFrame")) continue
-            found = true
-            // 必须递归到最里层：NavigationBarView 里的按钮自己消费触摸，
-            // 只在 NavigationBarFrame 上挂监听时，手指落在按钮上会被按钮吃掉。
-            attachHideClickToTree(child)
-        }
-        if (!found) {
-            // 只在异常情况记日志（框架没加这条、或类名变了），正常弹出不刷日志
-            FileLogger.w(TAG, "nav bar attach: NavigationBarFrame not found, children=${decor.childCount}")
-        }
-    }
-
-    /**
-     * 把系统输入法导航栏整棵子树接管为「点击收起键盘」。
-     *
-     * 每个节点挂 touch 监听并返回 true，保证条内任意位置（含箭头本身）都触发收起；
-     * DOWN/MOVE/CANCEL 一并消费，避免事件漏给系统的（禁用）按钮。
-     */
-    private fun attachHideClickToTree(view: View) {
-        view.setOnTouchListener { _, e ->
-            when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_UP -> {
-                    hideKeyboard()
-                    true
-                }
-                else -> true
-            }
-        }
-        if (view is android.view.ViewGroup) {
-            for (i in 0 until view.childCount) {
-                attachHideClickToTree(view.getChildAt(i))
-            }
-        }
-    }
-    
     private fun clearInputState() {
         closeToolPanel()
         // 输入会话结束：关闭残留的面板页面（表情/符号等 overlay），
